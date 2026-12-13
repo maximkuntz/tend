@@ -3,6 +3,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="tend"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#DCE8DA">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}html,body{margin:0}</style>
 </head><body>
 <title>tend</title>
@@ -25,6 +28,7 @@
   --rec-bg: rgba(160, 204, 180, .36); --rec-ink: #2C6A55;
   --danger: #A8433B; --scrim: rgba(20, 40, 28, .38); --toast-bg: #15301F; --toast-ink: #EAF2E6; --toast-act: #BFDDA0;
   --k0: #B26A48; --k1: #B8607A; --k2: #4F8BA8; --k3: #A98225; --k4: #4A8A63; --k5: #7F69B0;
+  --imm: #2E8FDB; --imm-bg: rgba(206, 232, 255, .8); --imm-edge: rgba(60, 150, 225, .5);
   --leaf-a: #86BA74; --leaf-b: #3E7A52; --leaf-c: #2A5C3C; --pot-a: #F6F3EC; --pot-b: #C4C3B6;
   --edge: var(--edge-lo);
   --serif: 'Fraunces', 'Iowan Old Style', Georgia, serif;
@@ -46,7 +50,8 @@
     --rec-bg: rgba(120, 190, 165, .12); --rec-ink: #9AD6C0;
     --danger: #F0968B; --scrim: rgba(3, 10, 6, .62); --toast-bg: #E8F0E4; --toast-ink: #10241A; --toast-act: #2C6243;
     --k0: #E0A07F; --k1: #E3A0B3; --k2: #9CC6DC; --k3: #E3C275; --k4: #9AD0AC; --k5: #B9A8DB;
-    --leaf-a: #A9D492; --leaf-b: #4F8D61; --leaf-c: #2F6544; --pot-a: #DAD7CB; --pot-b: #8C9A8E;
+    --imm: #8FD0FF; --imm-bg: rgba(110, 178, 255, .16); --imm-edge: rgba(140, 200, 255, .45);
+  --leaf-a: #A9D492; --leaf-b: #4F8D61; --leaf-c: #2F6544; --pot-a: #DAD7CB; --pot-b: #8C9A8E;
     color-scheme: dark;
   }
 }
@@ -64,6 +69,7 @@
   --rec-bg: rgba(120, 190, 165, .12); --rec-ink: #9AD6C0;
   --danger: #F0968B; --scrim: rgba(3, 10, 6, .62); --toast-bg: #E8F0E4; --toast-ink: #10241A; --toast-act: #2C6243;
   --k0: #E0A07F; --k1: #E3A0B3; --k2: #9CC6DC; --k3: #E3C275; --k4: #9AD0AC; --k5: #B9A8DB;
+  --imm: #8FD0FF; --imm-bg: rgba(110, 178, 255, .16); --imm-edge: rgba(140, 200, 255, .45);
   --leaf-a: #A9D492; --leaf-b: #4F8D61; --leaf-c: #2F6544; --pot-a: #DAD7CB; --pot-b: #8C9A8E;
   color-scheme: dark;
 }
@@ -73,7 +79,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.4; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
 button, input, select { font: inherit; color: inherit; }
-button { cursor: pointer; background: none; border: 0; padding: 0; }
+button { cursor: pointer; background: none; border: 0; padding: 0; touch-action: manipulation; }
 svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pad { padding-left: var(--gl); padding-right: var(--gr); }
@@ -96,7 +102,15 @@ h1 em { font-style: italic; font-weight: 300; color: var(--hi); }
 .sum { margin-top: 3px; font-size: 13.5px; letter-spacing: .02em; color: var(--ink-2); animation: rise .9s .2s ease-out both; }
 .sum b { font-weight: 600; color: var(--ink); }
 .plant { position: absolute; right: -2px; bottom: -10px; width: 128px; height: 160px; pointer-events: none; }
+.plant .ps { width: 100%; height: 100%; transform-origin: 50% 96%; }
 .plant svg, .glyph svg { width: 100%; height: 100%; stroke: none; overflow: visible; }
+.plant .face { opacity: 0; transition: opacity .25s; }
+.plant.happy .face { opacity: 1; }
+.plant.happy .ps { animation: hop 1.9s cubic-bezier(.3, .7, .3, 1); }
+.plant.happy .sw { animation-duration: .7s; }
+.plant .fx { position: absolute; inset: 0; pointer-events: none; }
+.heart { position: absolute; left: calc(50% + var(--x, 0px)); bottom: 70px; width: 15px; height: 15px; opacity: 0; animation: floaty 1.7s ease-out forwards; animation-delay: var(--d, 0s); }
+.heart svg { width: 100%; height: 100%; fill: var(--k1); stroke: none; }
 .plant-svg .stem { fill: none; stroke: var(--leaf-b); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .plant-svg .vein { fill: none; stroke: rgba(255, 255, 255, .38); stroke-width: .9; stroke-linecap: round; }
 .plant-svg .sw { animation: sway 6s ease-in-out infinite alternate; }
@@ -119,6 +133,8 @@ h1 em { font-style: italic; font-weight: 300; color: var(--hi); }
 .task.armed::after { color: var(--sun); }
 .task.rec { background: var(--rec-bg); }
 .task.focus { background: var(--focus-bg); box-shadow: inset 0 1px 0 var(--edge-hi), inset 0 0 0 1px var(--focus-edge), var(--lift); }
+.task.imm { background: var(--imm-bg); box-shadow: inset 0 1px 0 var(--edge-hi), inset 0 0 0 1px var(--imm-edge), var(--lift); }
+.task.leaving { opacity: .45; transition: opacity .35s; }
 .task.dragging { z-index: 5; scale: 1.02; box-shadow: inset 0 1px 0 var(--edge-hi), 0 24px 34px -16px rgba(0, 0, 0, .6); transition: none; }
 .task.swiping { transition: none; }
 .task.dropped { animation: sprout .7s cubic-bezier(.2, .8, .2, 1); }
@@ -136,6 +152,8 @@ h1 em { font-style: italic; font-weight: 300; color: var(--hi); }
 .focus-btn svg { width: 24px; height: 24px; color: var(--ink-2); opacity: .45; transition: color .25s, opacity .25s, transform .45s cubic-bezier(.3, .8, .3, 1); }
 .focus-btn[aria-pressed="true"] svg { color: var(--sun); opacity: 1; transform: rotate(35deg) scale(1.1); }
 .focus-btn[aria-pressed="true"] circle { fill: currentColor; }
+.focus-btn.imm svg { color: var(--imm); opacity: 1; transform: scale(1.12); animation: zap .5s ease-out; }
+.focus-btn.imm path { fill: currentColor; }
 
 .gico { width: 28px; height: 28px; margin: 0 8px 0 2px; }
 .gico .ci { width: 20px; height: 20px; }
@@ -178,6 +196,9 @@ h1 em { font-style: italic; font-weight: 300; color: var(--hi); }
 .gname-btn { display: inline-flex; align-items: center; padding: 7px 0; font: inherit; letter-spacing: inherit; text-align: left; }
 .gname-btn svg { width: 14px; height: 14px; margin-left: 9px; opacity: .3; transition: opacity .2s; }
 .gname-btn:active svg { opacity: .8; }
+.ghead.small { margin: 0 0 8px 4px; }
+.ghead.small .gname { font-size: 20px; }
+.groups.tight { gap: 26px; }
 .gcount { font-size: 13px; color: var(--ink-2); padding-right: 8px; }
 .none { margin: 0 8px; font-size: 14px; color: var(--ink-2); }
 
@@ -196,7 +217,6 @@ h1 em { font-style: italic; font-weight: 300; color: var(--hi); }
 .add { pointer-events: auto; flex: none; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); color: var(--btn-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 16px 26px -14px rgba(0, 0, 0, .65); transition: transform .2s, width .35s, margin .35s, opacity .25s; }
 .add:active { transform: scale(.93); }
 .add svg { width: 27px; height: 27px; stroke-width: 2; }
-body[data-mode="focus"] .add { width: 0; margin-left: -10px; opacity: 0; pointer-events: none; overflow: hidden; }
 
 .toast {
   position: fixed; z-index: 40; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: min(90vw, 400px);
@@ -242,6 +262,16 @@ select option { color: #15301F; }
 .switch[aria-checked="true"] i { transform: translateX(22px); }
 .primary { width: 100%; height: 56px; margin-top: 22px; border-radius: 28px; background: var(--btn); color: var(--btn-ink); font-weight: 600; font-size: 17px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 14px 24px -16px rgba(0, 0, 0, .55); }
 .primary:active { filter: brightness(.94); }
+.music-card { margin: 4px 0 6px; padding: 12px 14px; border-radius: 20px; background: var(--field); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.music-card .mname { min-width: 0; font-size: 14px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.chip-btn { flex: none; height: 40px; padding: 0 16px; border-radius: 20px; background: var(--panel-hi); color: var(--hi); font-weight: 600; font-size: 14.5px; box-shadow: 0 3px 8px -5px rgba(0, 0, 0, .4); }
+.chip-btn.quiet { background: none; box-shadow: none; color: var(--ink-2); padding: 0 8px; }
+.bk-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.bk-row .chip-btn { background: var(--field); box-shadow: none; }
+#bkBox textarea { width: 100%; min-height: 92px; margin-top: 10px; padding: 12px 14px; border: 0; border-radius: 18px; background: var(--field); font-size: 13px; line-height: 1.35; resize: vertical; text-transform: none; }
+#bkBox textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.done-btn { width: 100%; height: 54px; margin-top: 12px; border-radius: 27px; background: var(--rec-bg); color: var(--hi); font-weight: 600; font-size: 16px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hi) 35%, transparent); }
+.done-btn:active { filter: brightness(.94); }
 .danger { width: 100%; height: 52px; margin-top: 12px; border-radius: 26px; background: var(--field); color: var(--danger); font-weight: 600; }
 .danger.armed { background: var(--danger); color: #FFFFFF; }
 .danger.locked { color: var(--ink-2); opacity: .55; }
@@ -271,6 +301,9 @@ select option { color: #15301F; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes nudge { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
 @keyframes sprout { 0% { transform: scale(.94); opacity: .4; } 100% { transform: none; opacity: 1; } }
+@keyframes zap { 0% { transform: scale(.6) rotate(-14deg); } 40% { transform: scale(1.35) rotate(8deg); } 100% { transform: scale(1.12); } }
+@keyframes hop { 0% { transform: none; } 8% { transform: scale(1.09, .9); } 22% { transform: translateY(-20px) scale(.95, 1.07) rotate(-6deg); } 38% { transform: scale(1.09, .9); } 52% { transform: translateY(-15px) scale(.96, 1.05) rotate(6deg); } 68% { transform: scale(1.06, .94); } 80% { transform: rotate(-3deg); } 90% { transform: rotate(3deg); } 100% { transform: none; } }
+@keyframes floaty { 0% { opacity: 0; transform: translateY(0) scale(.4); } 18% { opacity: 1; } 100% { opacity: 0; transform: translateY(-78px) scale(1.05) rotate(10deg); } }
 @keyframes sway { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
 @keyframes grow { 0% { transform: scale(0); } 65% { transform: scale(1.14); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
@@ -294,7 +327,7 @@ select option { color: #15301F; }
     <h1 id="hello">hello</h1>
     <div class="date" id="date"></div>
     <div class="sum" id="sum"></div>
-    <div class="plant" id="plant" aria-hidden="true"></div>
+    <div class="plant" id="plant" aria-hidden="true"><div class="ps" id="plantArt"></div><div class="fx" id="plantFx"></div></div>
     <button type="button" class="gear" id="gear" aria-label="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg></button>
   </div>
 </header>
@@ -304,8 +337,7 @@ select option { color: #15301F; }
 <nav class="dock" aria-label="views and add">
   <div class="dock-in pad">
     <div class="nav" role="group" aria-label="view">
-      <button type="button" data-mode="all" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14z"/><path d="M5 19l8-8"/></svg><span class="lbl">all</span></button>
-      <button type="button" data-mode="focus" aria-pressed="false" aria-label="focus"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span class="lbl">focus</span><span class="count" id="fcount" aria-hidden="true" hidden></span></button>
+      <button type="button" data-mode="focus" aria-pressed="true" aria-label="focus"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span class="lbl">focus</span><span class="count" id="fcount" aria-hidden="true" hidden></span></button>
       <button type="button" data-mode="category" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg><span class="lbl">category</span></button>
     </div>
     <button type="button" class="add" id="fab" aria-label="add a task"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -331,6 +363,7 @@ select option { color: #15301F; }
         </div>
         <button type="submit" class="primary" id="saveBtn">add task</button>
         <div id="delWrap" hidden>
+          <button type="button" class="done-btn" id="doneBtn">task completed</button>
           <button type="button" class="danger" id="delBtn">remove task</button>
           <p class="hint" id="delHint"></p>
         </div>
@@ -348,6 +381,19 @@ select option { color: #15301F; }
       <p class="hint">auto follows your phone.</p>
       <div class="lab">categories</div>
       <button type="button" class="row-btn" id="setCats"><span><div class="t">rename and organize</div><div class="h">names, icons, add or remove</div></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="lab">sound</div>
+      <div class="switch-row"><div><div class="sw-title">music</div><div class="sw-hint">your own song, looped while tend is open</div></div><button type="button" class="switch" id="swMusic" role="switch" aria-checked="true" aria-label="music"><i></i></button></div>
+      <div class="music-card"><div class="mname" id="musicName">no file chosen</div><button type="button" class="chip-btn quiet" id="musicClear" hidden>remove</button><button type="button" class="chip-btn" id="musicPick">choose mp3</button></div>
+      <input type="file" id="musicFile" accept="audio/*,.mp3" hidden>
+      <div class="switch-row"><div><div class="sw-title">sound effects</div><div class="sw-hint">small chimes for focusing and finishing</div></div><button type="button" class="switch" id="swFx" role="switch" aria-checked="true" aria-label="sound effects"><i></i></button></div>
+      <div class="lab">backup</div>
+      <div id="bkBox">
+        <div class="bk-row"><button type="button" class="chip-btn" id="bkCopy">copy my tasks</button><button type="button" class="chip-btn" id="bkRestore">restore</button></div>
+        <div id="bkPaste" hidden><textarea id="bkText" spellcheck="false" autocapitalize="none" placeholder="paste a copied backup here"></textarea><button type="button" class="primary" id="bkApply" style="margin-top:12px;height:50px">restore from this text</button></div>
+        <p class="hint">use this to move your tasks to a new address, such as the github pages version.</p>
+      </div>
+      <div class="lab">tips</div>
+      <p class="hint" style="margin-top:0">tap the sun to focus a task. double tap it for immediate focus (the blue bolt). swipe a task left to harvest it.</p>
     </div>
     <div id="viewCats" hidden>
       <div class="sheet-head"><h2>categories</h2><button type="button" class="link" id="catsDone">done</button></div>
@@ -367,7 +413,7 @@ select option { color: #15301F; }
   var $ = function (s) { return document.querySelector(s); };
   var KEY = 'tend.v1';
   var NK = 6;
-  var view = 'all';
+  var view = 'focus';
   var uid = function () { return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); };
   var clean = function (s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
   var idOf = function (x) { return x.id; };
@@ -405,6 +451,7 @@ select option { color: #15301F; }
   var IC = {
     grip: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>',
     loop: '<svg class="rec-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.6-5.7L20 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-13.6 5.7L4 16"/><path d="M4 20v-4h4"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.8L5 13.6h6l-1.2 7.6 8.7-11.4h-6z"/></svg>',
     sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
     pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l.8-3.6L16.2 5a2 2 0 0 1 2.8 2.8L8.6 18.2z"/><path d="M14.5 6.8l2.7 2.7"/></svg>',
     trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg>'
@@ -451,7 +498,10 @@ select option { color: #15301F; }
     }
     s += leaves +
       '<path d="M41,127H79L75.5,146.5Q75,149 72.5,149H47.5Q45,149 44.5,146.5Z" fill="url(#gP)"/>' +
-      '<rect x="36" y="118" width="48" height="10" rx="5" fill="url(#gP)"/><rect x="36" y="118" width="48" height="10" rx="5" fill="rgba(255,255,255,.2)"/></svg>';
+      '<rect x="36" y="118" width="48" height="10" rx="5" fill="url(#gP)"/><rect x="36" y="118" width="48" height="10" rx="5" fill="rgba(255,255,255,.2)"/>' +
+      '<g class="face"><circle cx="49.5" cy="139.5" r="2.6" fill="rgba(240,120,140,.35)"/><circle cx="70.5" cy="139.5" r="2.6" fill="rgba(240,120,140,.35)"/>' +
+      '<path d="M54.5,135.4v.1M65.5,135.4v.1" fill="none" stroke="#2B3A30" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M55.5,139.6q4.5,4.4 9,0" fill="none" stroke="#2B3A30" stroke-width="1.6" stroke-linecap="round"/></g></svg>';
     return s;
   }
   function iconSvg(k) { return '<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[k] || ICONS.tag) + '</svg>'; }
@@ -460,7 +510,7 @@ select option { color: #15301F; }
   function seed() {
     var names = ['home', 'spouse', 'family', 'financial', 'health'];
     var cats = names.map(function (n, i) { return { id: 'c_' + n, name: n, k: i, ic: DEFAULT_IC[n] }; });
-    var t = function (name, cat, extra) { return Object.assign({ id: uid(), name: name, cat: 'c_' + cat, focus: false, rec: false }, extra || {}); };
+    var t = function (name, cat, extra) { return Object.assign({ id: uid(), name: name, cat: 'c_' + cat, focus: false, imm: false, rec: false }, extra || {}); };
     return {
       v: 1, updated: 0, cats: cats, hidden: [], imports: [],
       tasks: [
@@ -484,7 +534,7 @@ select option { color: #15301F; }
       if (!cats.length) return null;
       var tasks = d.tasks.filter(function (t) { return t && t.id; }).map(function (t) {
         var ok = cats.some(function (c) { return c.id === t.cat; });
-        return { id: String(t.id), name: clean(t.name), cat: ok ? t.cat : cats[0].id, focus: !!t.focus, rec: !!t.rec };
+        return { id: String(t.id), name: clean(t.name), cat: ok ? t.cat : cats[0].id, focus: !!t.focus || !!t.imm, imm: !!t.imm, rec: !!t.rec };
       });
       var hidden = (Array.isArray(d.hidden) ? d.hidden : []).filter(function (id) { return cats.some(function (c) { return c.id === id; }); });
       var imports = (Array.isArray(d.imports) ? d.imports : []).filter(function (s) { return typeof s === 'string'; });
@@ -502,6 +552,7 @@ select option { color: #15301F; }
   var catById = function (id) { return state.cats.filter(function (c) { return c.id === id; })[0]; };
   var usage = function (id) { return state.tasks.filter(function (t) { return t.cat === id; }).length; };
   var focusCount = function () { return state.tasks.filter(function (t) { return t.focus; }).length; };
+  var immCount = function () { return state.tasks.filter(function (t) { return t.imm; }).length; };
   var isHidden = function (id) { return state.hidden.indexOf(id) >= 0; };
 
   // put the listed keys back into the slots they already occupy, in the new order
@@ -535,7 +586,7 @@ select option { color: #15301F; }
         var name = clean(r[0]);
         if (state.tasks.some(function (t) { return t.name === name; })) return;
         var c = state.cats.filter(function (x) { return x.name === r[1]; })[0] || state.cats[0];
-        state.tasks.push({ id: uid(), name: name, cat: c.id, focus: false, rec: false });
+        state.tasks.push({ id: uid(), name: name, cat: c.id, focus: false, imm: false, rec: false });
       });
       state.imports.push(imp.id); changed = true;
     });
@@ -580,6 +631,140 @@ select option { color: #15301F; }
     setTimeout(importOnce, 5000);
   }
 
+  /* ---------- sound: small generated chimes for actions, plus your own mp3 as the music ---------- */
+  var audio = { ctx: null, master: null, fxg: null, rev: null, on: { music: true, fx: true }, el: null, ok: false, name: '', url: '', stored: false, fallback: false, gesture: false };
+  try { var sv = JSON.parse(localStorage.getItem('tend.sound')); if (sv) { audio.on.music = sv.music !== false; audio.on.fx = sv.fx !== false; } } catch (e) {}
+  function saveSound() { try { localStorage.setItem('tend.sound', JSON.stringify(audio.on)); } catch (e) {} }
+  function ensureAudio() {
+    if (audio.ctx) return audio.ctx;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    try {
+      var c = audio.ctx = new AC();
+      audio.master = c.createGain(); audio.master.gain.value = .9; audio.master.connect(c.destination);
+      var len = Math.floor(c.sampleRate * 2), buf = c.createBuffer(2, len, c.sampleRate);
+      for (var ch = 0; ch < 2; ch++) { var dt = buf.getChannelData(ch); for (var i = 0; i < len; i++) dt[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      audio.rev = c.createConvolver(); audio.rev.buffer = buf;
+      var rg = c.createGain(); rg.gain.value = .5; audio.rev.connect(rg); rg.connect(audio.master);
+      audio.fxg = c.createGain(); audio.fxg.gain.value = .85; audio.fxg.connect(audio.master);
+      var fr = c.createGain(); fr.gain.value = .3; audio.fxg.connect(fr); fr.connect(audio.rev);
+      return c;
+    } catch (e) { audio.ctx = null; return null; }
+  }
+  function tone(f, t0, dur, o) {
+    var c = audio.ctx; o = o || {};
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t0);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t0 + dur * (o.glide || 1));
+    var v = o.vel || .2;
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + (o.atk || .008));
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    osc.connect(g); g.connect(o.dest || audio.fxg); osc.start(t0); osc.stop(t0 + dur + .05);
+  }
+  function sfx(name) {
+    if (!audio.on.fx) return;
+    var c = ensureAudio(); if (!c) return;
+    if (c.state !== 'running') { try { c.resume(); } catch (e) {} }
+    var t = c.currentTime + .01;
+    switch (name) {
+      case 'on': tone(1046.5, t, .4, { vel: .2 }); tone(1568, t + .075, .5, { vel: .17 }); break;
+      case 'off': tone(740, t, .3, { vel: .13, to: 494, glide: .8 }); break;
+      case 'demote': tone(988, t, .26, { vel: .12, to: 740 }); break;
+      case 'imm': tone(380, t, .2, { type: 'triangle', vel: .1, to: 2300, glide: .9 }); tone(1976, t + .13, .35, { vel: .17 }); tone(2637, t + .2, .45, { vel: .14 }); break;
+      case 'complete': [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { tone(f, t + i * .095, .9, { vel: .2 }); tone(f * 2.005, t + i * .095, .3, { vel: .04 }); }); tone(2093, t + .5, .8, { vel: .08 }); break;
+      case 'remove': tone(540, t, .2, { vel: .2, to: 170 }); break;
+      case 'add': tone(420, t, .16, { vel: .18, to: 900 }); tone(1318.5, t + .1, .4, { vel: .12 }); break;
+      case 'undo': tone(330, t, .18, { vel: .14, to: 660 }); break;
+      case 'drop': tone(660, t, .1, { vel: .12, to: 520 }); break;
+      case 'view': tone(1568, t, .09, { vel: .05 }); break;
+    }
+  }
+
+  /* the music: a song you pick from your phone is kept on this device; or put music.mp3 next to the app */
+  function idb(cb) {
+    try {
+      var rq = indexedDB.open('tend-audio', 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore('files'); };
+      rq.onsuccess = function () { cb(rq.result); };
+      rq.onerror = function () { cb(null); };
+    } catch (e) { cb(null); }
+  }
+  function idbGet(k, cb) {
+    idb(function (db) {
+      if (!db) return cb(null);
+      try { var r = db.transaction('files').objectStore('files').get(k); r.onsuccess = function () { cb(r.result || null); }; r.onerror = function () { cb(null); }; } catch (e) { cb(null); }
+    });
+  }
+  function idbSet(k, v, cb) {
+    idb(function (db) {
+      if (!db) return cb(false);
+      try { var tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put(v, k); tx.oncomplete = function () { cb(true); }; tx.onerror = tx.onabort = function () { cb(false); }; } catch (e) { cb(false); }
+    });
+  }
+  function idbDel(k, cb) {
+    idb(function (db) {
+      if (!db) return cb && cb();
+      try { var tx = db.transaction('files', 'readwrite'); tx.objectStore('files').delete(k); tx.oncomplete = function () { cb && cb(); }; tx.onerror = function () { cb && cb(); }; } catch (e) { cb && cb(); }
+    });
+  }
+  function musicEl() {
+    if (audio.el) return audio.el;
+    var a = document.createElement('audio'); a.loop = true; a.preload = 'auto'; a.volume = .7; a.hidden = true; a.id = 'musicEl';
+    a.setAttribute('playsinline', '');
+    a.addEventListener('loadedmetadata', function () { audio.ok = true; paintMusic(); if (audio.gesture) startMusic(); });
+    a.addEventListener('error', function () {
+      audio.ok = false; paintMusic();
+      if (!audio.fallback && audio.url) toast("couldn't play that file. try another mp3.");
+    });
+    document.body.appendChild(a); audio.el = a; return a;
+  }
+  function setMusicSrc(url, name, fallback) {
+    var a = musicEl();
+    if (audio.url && audio.url.indexOf('blob:') === 0) { try { URL.revokeObjectURL(audio.url); } catch (e) {} }
+    audio.url = url; audio.name = name; audio.ok = false; audio.fallback = !!fallback;
+    a.pause(); a.src = url; a.load(); paintMusic();
+  }
+  function loadMusic() {
+    idbGet('music', function (rec) {
+      if (rec && rec.buf) {
+        audio.stored = true;
+        setMusicSrc(URL.createObjectURL(new Blob([rec.buf], { type: rec.type || 'audio/mpeg' })), rec.name || 'your song', false);
+      } else { audio.stored = false; setMusicSrc('music.mp3', 'music.mp3', true); }
+    });
+  }
+  function startMusic() {
+    var a = audio.el;
+    if (!a || !audio.on.music || !audio.ok || document.hidden) return;
+    var r = a.play(); if (r && r.catch) r.catch(function () {});
+  }
+  function stopMusic() { if (audio.el) audio.el.pause(); }
+  function paintMusic() {
+    var n = $('#musicName'); if (!n) return;
+    n.textContent = audio.ok ? audio.name : 'no file chosen';
+    $('#musicClear').hidden = !audio.stored;
+    $('#musicPick').textContent = audio.stored ? 'change' : 'choose mp3';
+  }
+  function pickMusic(f) {
+    if (!f) return;
+    if (f.size > 80 * 1048576) { toast('that file is too large. pick one under 80 mb.'); return; }
+    f.arrayBuffer().then(function (buf) {
+      var type = f.type || 'audio/mpeg';
+      idbSet('music', { name: f.name, type: type, buf: buf }, function (ok) {
+        audio.stored = ok;
+        if (!ok) toast("couldn't keep it on this device. it will play until you close tend.");
+        setMusicSrc(URL.createObjectURL(new Blob([buf], { type: type })), f.name, false);
+        audio.gesture = true;
+      });
+    }).catch(function () { toast("couldn't read that file."); });
+  }
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, function () {
+      audio.gesture = true;
+      if (audio.on.fx) { var c = ensureAudio(); if (c && c.state !== 'running') { try { c.resume(); } catch (e) {} } }
+      if (audio.el && audio.el.paused) startMusic();
+    }, true);
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stopMusic(); else if (audio.gesture) startMusic(); });
+
   /* ---------- small helpers ---------- */
   var toastTimer = 0;
   function toast(msg, label, fn) {
@@ -593,15 +778,16 @@ select option { color: #15301F; }
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, label ? 5600 : 2600);
   }
   /* harvest: clear a finished task, with a few seconds to take it back */
-  function harvest(id) {
+  function harvest(id, verb) {
     var i = -1; state.tasks.forEach(function (t, k) { if (t.id === id) i = k; });
     if (i < 0) return;
     var t = state.tasks.splice(i, 1)[0];
     save(); render();
     var nm = t.name.length > 24 ? t.name.slice(0, 23) + '…' : t.name;
-    toast('harvested ' + nm, 'undo', function () {
+    sfx(verb === 'completed' ? 'complete' : 'remove');
+    toast((verb || 'harvested') + ' ' + nm, 'undo', function () {
       state.tasks.splice(Math.min(i, state.tasks.length), 0, t);
-      save(); render(t.id);
+      save(); render(t.id); sfx('undo');
     });
   }
   function nudge(el) { el.classList.remove('nudge', 'shake'); void el.offsetWidth; el.classList.add('shake'); }
@@ -610,7 +796,7 @@ select option { color: #15301F; }
 
   /* ---------- rows ---------- */
   function rowFor(t, mode) {
-    var li = el('li', 'task' + (t.focus ? ' focus' : '') + (t.rec ? ' rec' : '') + (mode === 'focus' ? ' big' : ''));
+    var li = el('li', 'task' + (t.focus ? ' focus' : '') + (t.imm ? ' imm' : '') + (t.rec ? ' rec' : ''));
     li.dataset.key = t.id;
 
     if (mode !== 'focus') {
@@ -643,10 +829,10 @@ select option { color: #15301F; }
 
     li.dataset.act = t.rec ? 'stays' : 'harvest';
     attachSwipe(li, t);
-    var f = el('button', 'focus-btn'); f.type = 'button'; f.innerHTML = IC.sun;
+    var f = el('button', 'focus-btn' + (t.imm ? ' imm' : '')); f.type = 'button'; f.innerHTML = t.imm ? IC.bolt : IC.sun;
     f.setAttribute('aria-pressed', t.focus ? 'true' : 'false');
-    f.setAttribute('aria-label', 'in focus: ' + t.name);
-    f.addEventListener('click', function () { toggleFocus(t.id); });
+    f.setAttribute('aria-label', (t.imm ? 'immediate focus: ' : 'in focus: ') + t.name);
+    f.addEventListener('click', function () { tapFocus(t.id); });
     li.appendChild(f);
     return li;
   }
@@ -698,7 +884,6 @@ select option { color: #15301F; }
   }
 
   /* ---------- the three views ---------- */
-  function renderAll(host) { host.appendChild(listOf(state.tasks, 'all')); }
 
   function renderFocus(host) {
     var f = state.tasks.filter(function (t) { return t.focus; });
@@ -706,13 +891,24 @@ select option { color: #15301F; }
       var q = el('div', 'quiet');
       var gl = el('div', 'glyph'); gl.innerHTML = plantSvg(0, 0); q.appendChild(gl);
       q.appendChild(el('h2', '', 'nothing in focus'));
-      q.appendChild(el('p', '', 'pick the tasks that matter most from the full list. they will rest here.'));
+      q.appendChild(el('p', '', 'pick the tasks that matter most from the category view. they will rest here.'));
       var b = el('button', 'primary', 'choose tasks'); b.type = 'button';
-      b.addEventListener('click', function () { setView('all'); });
+      b.addEventListener('click', function () { setView('category'); });
       q.appendChild(b); host.appendChild(q);
       return;
     }
-    host.appendChild(listOf(f, 'focus'));
+    var wrap = el('div', 'groups tight');
+    state.cats.forEach(function (c) {
+      var ts = f.filter(function (t) { return t.cat === c.id; });
+      if (!ts.length) return;
+      var sec = el('section', 'group'); sec.style.setProperty('--k', kvar(c));
+      var head = el('div', 'ghead small');
+      var gi = el('span', 'gico'); gi.innerHTML = iconSvg(c.ic);
+      head.appendChild(gi); head.appendChild(el('h2', 'gname', c.name)); head.appendChild(el('span', 'gcount', String(ts.length)));
+      sec.appendChild(head); sec.appendChild(listOf(ts, 'group'));
+      wrap.appendChild(sec);
+    });
+    host.appendChild(wrap);
   }
 
   function renderCategory(host) {
@@ -773,7 +969,7 @@ select option { color: #15301F; }
     var n = state.tasks.length, fc = focusCount();
     var cp = $('#fcount'); cp.textContent = String(fc); cp.hidden = !fc;
     var ln = Math.min(fc, 9), pl = $('#plant');
-    if (pl.dataset.n !== String(ln)) { pl.innerHTML = plantSvg(ln, pl.dataset.n === undefined ? ln : +pl.dataset.n); pl.dataset.n = String(ln); }
+    if (pl.dataset.n !== String(ln)) { $('#plantArt').innerHTML = plantSvg(ln, pl.dataset.n === undefined ? ln : +pl.dataset.n); pl.dataset.n = String(ln); }
     $('.nav [data-mode="focus"]').setAttribute('aria-label', fc ? 'focus, ' + fc + (fc === 1 ? ' task' : ' tasks') : 'focus');
 
     var host = $('#view'); host.textContent = '';
@@ -782,8 +978,7 @@ select option { color: #15301F; }
       var q = el('div', 'quiet'); var gl2 = el('div', 'glyph'); gl2.innerHTML = plantSvg(0, 0); q.appendChild(gl2); q.appendChild(el('h2', '', 'a fresh garden')); q.appendChild(el('p', '', 'tap the plus to plant your first task.'));
       host.appendChild(q);
     }
-    else if (view === 'category') renderCategory(host);
-    else renderAll(host);
+    else renderCategory(host);
 
     if (popId) {
       var node = host.querySelector('[data-key="' + popId + '"]');
@@ -796,14 +991,13 @@ select option { color: #15301F; }
   function fadeIn() { var h = $('#view'); h.classList.remove('fade'); void h.offsetWidth; h.classList.add('fade'); }
   function setView(m) {
     if (m === view) return;
-    view = m; render(); fadeIn();
+    view = m; sfx('view'); render(); fadeIn();
     window.scrollTo(0, 0);
   }
   function paintSum() {
-    var n = state.tasks.length, f = focusCount(), s;
-    if (view === 'focus') s = f ? f + ' in focus' : 'nothing in focus yet';
-    else if (view === 'category') s = state.cats.length + ' categories · ' + n + (n === 1 ? ' task' : ' tasks');
-    else s = n ? n + (n === 1 ? ' task' : ' tasks') + ' to tend' + (f ? ' · ' + f + ' in focus' : '') : 'a fresh start';
+    var n = state.tasks.length, f = focusCount(), im = immCount(), s;
+    if (view === 'focus') s = f ? f + ' in focus' + (im ? ' · ' + im + ' immediate' : '') : 'nothing in focus yet';
+    else s = state.cats.length + ' categories · ' + n + (n === 1 ? ' task' : ' tasks');
     $('#sum').textContent = s;
   }
   function paintHello() {
@@ -814,9 +1008,29 @@ select option { color: #15301F; }
     $('#date').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toLowerCase();
   }
 
-  function toggleFocus(id) {
+  /* sun: tap = focus on/off, double tap = immediate focus (the bolt) */
+  var lastTap = { id: null, t: 0 }, pendingRender = 0;
+  function tapFocus(id) {
     var t = find(id); if (!t) return;
-    t.focus = !t.focus; save(); render();
+    var now = Date.now();
+    if (lastTap.id === id && now - lastTap.t < 360) {
+      lastTap = { id: null, t: 0 }; clearTimeout(pendingRender); pendingRender = 0;
+      t.focus = true; t.imm = true; save(); render(); sfx('imm'); return;
+    }
+    lastTap = { id: id, t: now };
+    if (!t.focus) { t.focus = true; t.imm = false; sfx('on'); }
+    else if (t.imm) { t.imm = false; sfx('demote'); }
+    else { t.focus = false; sfx('off'); }
+    save();
+    if (view === 'focus' && !t.focus) {
+      // keep the row for a moment so a quick second tap lands on the same task
+      var li = document.querySelector('[data-key="' + id + '"]');
+      if (li) {
+        li.classList.remove('focus', 'imm'); li.classList.add('leaving');
+        var fb = li.querySelector('.focus-btn'); fb.setAttribute('aria-pressed', 'false'); fb.classList.remove('imm'); fb.innerHTML = IC.sun;
+      }
+      clearTimeout(pendingRender); pendingRender = setTimeout(function () { pendingRender = 0; render(); }, 420);
+    } else render();
   }
   function toggleHidden(id) {
     var i = state.hidden.indexOf(id);
@@ -883,7 +1097,7 @@ select option { color: #15301F; }
     if (commit && d.t !== d.i0) {
       var keys = d.items.map(function (x) { return x.dataset.key; });
       keys.splice(d.i0, 1); keys.splice(d.t, 0, moved);
-      d.commit(keys); save(); render(moved);
+      d.commit(keys); save(); render(moved); sfx('drop');
     } else { render(); }
   }
   function onUp(e) { if (drag && e.pointerId === drag.pid) endDrag(true); }
@@ -918,6 +1132,9 @@ select option { color: #15301F; }
   function paintSet() {
     var seg = $('#themeSeg'); seg.dataset.v = pref;
     Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.setAttribute('aria-checked', b.dataset.themeOpt === pref ? 'true' : 'false'); });
+    $('#swMusic').setAttribute('aria-checked', audio.on.music ? 'true' : 'false');
+    $('#swFx').setAttribute('aria-checked', audio.on.fx ? 'true' : 'false');
+    paintMusic();
   }
   function openSettings() {
     sheet.id = null; sheet.draft = null; sheet.from = null;
@@ -939,12 +1156,33 @@ select option { color: #15301F; }
     $('#delWrap').hidden = !editing;
     updateDel();
   }
+  function dance() {
+    var pl = $('#plant'), fx = $('#plantFx');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(function () {
+      pl.classList.remove('happy'); void pl.offsetWidth; pl.classList.add('happy');
+      for (var i = 0; i < 6; i++) {
+        var h = el('span', 'heart'); h.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.4 4.4 0 0 1 8-2.4A4.4 4.4 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>';
+        h.style.setProperty('--x', (-44 + i * 17 + (i % 2 ? 6 : -4)) + 'px'); h.style.setProperty('--d', (i * 0.12) + 's');
+        fx.appendChild(h);
+      }
+      setTimeout(function () { pl.classList.remove('happy'); fx.textContent = ''; }, 2400);
+    }, 420);
+  }
+  function completeTask(id) {
+    var t = find(id); if (!t) return;
+    closeSheet(); dance();
+    if (t.rec) {
+      t.focus = false; t.imm = false; save(); render(); sfx('complete');
+      toast('nicely done. it stays since it recurs.');
+    } else harvest(id, 'completed');
+  }
   function updateDel() {
     var b = $('#delBtn'), locked = !!(sheet.draft && sheet.draft.rec);
     disarm();
     b.classList.toggle('locked', locked);
     b.setAttribute('aria-disabled', locked ? 'true' : 'false');
-    $('#delHint').textContent = locked ? "recurring tasks can't be removed. switch recurring off to remove this one." : '';
+    $('#delHint').textContent = locked ? "recurring tasks can't be removed. switch recurring off to remove this one. completing one keeps it for next time." : '';
   }
   function disarm() {
     clearTimeout(sheet.armed); sheet.armed = 0;
@@ -1020,6 +1258,26 @@ select option { color: #15301F; }
   $('#fab').addEventListener('click', function () { openTask(null); });
   $('#manageCats').addEventListener('click', function () { openCats('task'); });
   $('#gear').addEventListener('click', openSettings);
+  $('#swMusic').addEventListener('click', function () { audio.on.music = !audio.on.music; saveSound(); paintSet(); if (audio.on.music) startMusic(); else stopMusic(false); });
+  $('#musicPick').addEventListener('click', function () { $('#musicFile').click(); });
+  $('#musicFile').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; pickMusic(f); });
+  $('#musicClear').addEventListener('click', function () { idbDel('music', function () { audio.stored = false; stopMusic(); loadMusic(); toast('music removed.'); }); });
+  $('#bkCopy').addEventListener('click', function () {
+    var txt = JSON.stringify(state);
+    var done = function () { toast('copied. paste it in the restore box on the other version.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { showBackup(txt); });
+    else showBackup(txt);
+  });
+  function showBackup(txt) { $('#bkPaste').hidden = false; var ta = $('#bkText'); ta.value = txt; ta.focus(); ta.select(); toast('select all and copy this text.'); }
+  $('#bkRestore').addEventListener('click', function () { var b = $('#bkPaste'); b.hidden = !b.hidden; if (!b.hidden) { $('#bkText').value = ''; $('#bkText').focus(); } });
+  $('#bkApply').addEventListener('click', function () {
+    var n = null;
+    try { n = normalize(JSON.parse($('#bkText').value)); } catch (e) {}
+    if (!n) { toast("that doesn't look like a tend backup."); return; }
+    state = n; state.updated = Date.now(); save(); render(); $('#bkPaste').hidden = true; $('#bkText').value = '';
+    toast('restored ' + state.tasks.length + ' tasks.');
+  });
+  $('#swFx').addEventListener('click', function () { audio.on.fx = !audio.on.fx; saveSound(); paintSet(); if (audio.on.fx) sfx('on'); });
   $('#setDone').addEventListener('click', closeSheet);
   $('#setCats').addEventListener('click', function () { openCats('set'); });
   Array.prototype.forEach.call(document.querySelectorAll('#themeSeg button'), function (b) {
@@ -1049,10 +1307,12 @@ select option { color: #15301F; }
       if (t) { t.name = name; t.cat = d.cat; t.rec = d.rec; popId = t.id; }
     } else {
       popId = uid();
-      state.tasks.push({ id: popId, name: name, cat: d.cat, focus: false, rec: d.rec });
+      state.tasks.push({ id: popId, name: name, cat: d.cat, focus: false, imm: false, rec: d.rec });
     }
-    save(); closeSheet(); render(popId);
+    save(); closeSheet(); render(popId); sfx('add');
+    if (!sheet.id && view === 'focus') toast('planted in ' + (catById(d.cat) || {}).name + '. find it in category.');
   });
+  $('#doneBtn').addEventListener('click', function () { if (sheet.id) completeTask(sheet.id); });
   $('#delBtn').addEventListener('click', function () {
     if (!sheet.id) return;
     if (sheet.draft.rec) { nudge($('#delHint')); toast('recurring tasks stay until recurring is switched off.'); return; }
@@ -1092,22 +1352,8 @@ select option { color: #15301F; }
     vv.addEventListener('resize', lift); vv.addEventListener('scroll', lift);
   }
 
-  // home-screen icon: a sage leaf on deep green
-  try {
-    var cv = document.createElement('canvas'); cv.width = cv.height = 180;
-    var x = cv.getContext('2d');
-    var gr = x.createLinearGradient(0, 0, 0, 180); gr.addColorStop(0, '#183624'); gr.addColorStop(1, '#0B1812');
-    x.fillStyle = gr; x.fillRect(0, 0, 180, 180);
-    var lg = x.createLinearGradient(60, 40, 120, 140); lg.addColorStop(0, '#D4E7B6'); lg.addColorStop(1, '#7FA86E');
-    x.fillStyle = lg; x.beginPath(); x.moveTo(90, 38);
-    x.bezierCurveTo(128, 70, 124, 118, 90, 144); x.bezierCurveTo(56, 118, 52, 70, 90, 38); x.fill();
-    x.strokeStyle = 'rgba(15,36,24,.45)'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(90, 142); x.lineTo(90, 70); x.stroke();
-    var lk = document.createElement('link'); lk.rel = 'apple-touch-icon'; lk.href = cv.toDataURL('image/png');
-    document.head.appendChild(lk);
-  } catch (e) {}
-
   document.addEventListener('visibilitychange', function () { if (!document.hidden) paintHello(); });
-  paintHello(); render(); fadeIn(); connect();
+  paintHello(); render(); fadeIn(); connect(); loadMusic();
 })();
 </script>
 
