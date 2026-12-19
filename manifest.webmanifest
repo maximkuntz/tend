@@ -1,9 +1,11 @@
 {
+  "id": "./",
   "name": "tend",
   "short_name": "tend",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0B1A12",
   "theme_color": "#0E1D15",
   "icons": [
@@ -16,7 +18,7 @@
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
