@@ -24,6 +24,13 @@ loops it while the app is open.
 (optional: upload the mp3 to the repo named music.mp3 and tend will use it
 automatically when no song has been chosen on the phone.)
 
+sharing tend with others
+------------------------
+send people the github pages address. each person adds it to their own home
+screen and starts with an empty garden. tasks are saved only on each person's
+own phone, so nobody sees anybody else's. (do not upload a music.mp3 to the
+repo if you share it, because everyone would hear it.)
+
 moving your tasks
 -----------------
 the home-screen app keeps its own storage. in the old version: settings >

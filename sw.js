@@ -1,5 +1,5 @@
 // keeps tend working offline. the page itself is fetched fresh whenever you are online.
-var V = 'tend-1797694854';
+var V = 'tend-1797809635';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

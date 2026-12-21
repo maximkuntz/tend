@@ -27,7 +27,7 @@
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/s-750x1334-light.png">
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/s-750x1334-dark.png">
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}html,body{margin:0}</style>
+<style>:root{color-scheme:light}[hidden]{display:none!important}html,body{margin:0}</style>
 </head><body>
 <title>tend</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -52,7 +52,7 @@
   --danger: #A8433B; --scrim: rgba(20, 40, 28, .38); --toast-bg: #15301F; --toast-ink: #EAF2E6; --toast-act: #BFDDA0;
   --k0: #B26A48; --k1: #B8607A; --k2: #4F8BA8; --k3: #A98225; --k4: #4A8A63; --k5: #7F69B0;
   --imm: #2E8FDB; --imm-bg: rgba(210, 234, 255, .74); --imm-edge: rgba(60, 150, 225, .45);
-  --leaf-a: #8CC07A; --leaf-b: #3E7A52; --leaf-c: #2A5C3C; --pot-a: #F8F5EE; --pot-b: #CBC9BB; --shadow-ground: rgba(28, 64, 42, .16);
+  --leaf-a: #8CC07A; --leaf-b: #3E7A52; --leaf-c: #2A5C3C; --pot-a: #F8F5EE; --pot-b: #CBC9BB; --shadow-ground: rgba(28, 64, 42, .16); --clay-a: #E39A72; --clay-b: #B8643F;
   --edge: var(--edge-lo);
   --serif: 'Cardo', 'Iowan Old Style', Georgia, serif;
   --body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -75,7 +75,7 @@
   --danger: #F0968B; --scrim: rgba(3, 10, 6, .62); --toast-bg: #E8F0E4; --toast-ink: #10241A; --toast-act: #2C6243;
   --k0: #E0A07F; --k1: #E3A0B3; --k2: #9CC6DC; --k3: #E3C275; --k4: #9AD0AC; --k5: #B9A8DB;
   --imm: #8FD0FF; --imm-bg: rgba(120, 185, 255, .11); --imm-edge: rgba(140, 200, 255, .4);
-  --leaf-a: #A9D492; --leaf-b: #4F8D61; --leaf-c: #2F6544; --pot-a: #E2DFD3; --pot-b: #8F9E91; --shadow-ground: rgba(0, 0, 0, .38);
+  --leaf-a: #A9D492; --leaf-b: #4F8D61; --leaf-c: #2F6544; --pot-a: #E2DFD3; --pot-b: #8F9E91; --shadow-ground: rgba(0, 0, 0, .38); --clay-a: #D58E68; --clay-b: #97502F;
     color-scheme: dark;
   }
 }
@@ -94,14 +94,16 @@
   --danger: #F0968B; --scrim: rgba(3, 10, 6, .62); --toast-bg: #E8F0E4; --toast-ink: #10241A; --toast-act: #2C6243;
   --k0: #E0A07F; --k1: #E3A0B3; --k2: #9CC6DC; --k3: #E3C275; --k4: #9AD0AC; --k5: #B9A8DB;
   --imm: #8FD0FF; --imm-bg: rgba(120, 185, 255, .11); --imm-edge: rgba(140, 200, 255, .4);
-  --leaf-a: #A9D492; --leaf-b: #4F8D61; --leaf-c: #2F6544; --pot-a: #E2DFD3; --pot-b: #8F9E91; --shadow-ground: rgba(0, 0, 0, .38);
+  --leaf-a: #A9D492; --leaf-b: #4F8D61; --leaf-c: #2F6544; --pot-a: #E2DFD3; --pot-b: #8F9E91; --shadow-ground: rgba(0, 0, 0, .38); --clay-a: #D58E68; --clay-b: #97502F;
   color-scheme: dark;
 }
 :root[data-theme="light"] { color-scheme: light; }
 
 *, *::before, *::after { box-sizing: border-box; text-transform: lowercase; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.4; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.4; height: 100%; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.scroller { position: fixed; inset: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; padding-top: env(safe-area-inset-top, 0px); }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; touch-action: manipulation; }
 svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -122,14 +124,12 @@ body[data-mode="category"] .sky .leaves { transform: translate(2.5%, 1.2%) scale
 .topbar { display: flex; align-items: center; justify-content: space-between; height: 48px; }
 .date { font-size: var(--t-small); font-weight: 500; letter-spacing: .07em; color: var(--ink-2); animation: rise .9s ease-out both; }
 .stage { display: grid; place-items: center; margin-top: 2px; }
-.plant { position: relative; width: 188px; height: 212px; pointer-events: none; transition: width .6s cubic-bezier(.2, .8, .2, 1), height .6s cubic-bezier(.2, .8, .2, 1); }
+.plant { position: relative; display: block; width: 176px; height: 199px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; pointer-events: auto; transition: width .6s cubic-bezier(.2, .8, .2, 1), height .6s cubic-bezier(.2, .8, .2, 1); }
 body[data-mode="category"] .plant { width: 118px; height: 133px; }
 body[data-mode="category"] h1 { font-size: 34px; }
-body[data-mode="category"] .sum { margin-top: 6px; }
+
 .plant .ps { width: 100%; height: 100%; transform-origin: 50% 93%; }
 .plant svg, .glyph svg { width: 100%; height: 100%; stroke: none; overflow: visible; }
-.plant .face { opacity: 0; transition: opacity .25s; }
-.plant.happy .face { opacity: 1; }
 .plant.happy .ps { animation: hop 1.9s cubic-bezier(.3, .7, .3, 1); }
 .plant.happy .sw { animation-duration: .7s; }
 .plant .fx { position: absolute; inset: 0; pointer-events: none; }
@@ -141,15 +141,83 @@ body[data-mode="category"] .sum { margin-top: 6px; }
 .plant-svg .gshadow { fill: var(--shadow-ground); }
 .plant-svg .sw { animation: sway 6s ease-in-out infinite alternate; }
 .plant-svg .gr { animation: grow 1s cubic-bezier(.3, .8, .3, 1) both; }
-h1 { font-family: var(--serif); font-weight: 400; font-size: var(--t-display); line-height: 1.04; margin: 4px 0 0; letter-spacing: -.012em; transition: font-size .5s cubic-bezier(.2, .8, .2, 1); animation: rise .9s .05s ease-out both; }
+h1 { font-family: var(--serif); font-weight: 400; font-size: 42px; line-height: 1.04; margin: 4px 0 0; letter-spacing: -.012em; transition: font-size .5s cubic-bezier(.2, .8, .2, 1); animation: rise .9s .05s ease-out both; }
 h1 em { font-style: italic; font-weight: 400; color: var(--hi); }
-.sum { margin-top: 9px; font-size: 14.5px; letter-spacing: .02em; color: var(--ink-2); animation: rise .9s .15s ease-out both; }
-.sum b { font-weight: 600; color: var(--ink); }
+.sum-unused { margin-top: 9px; font-size: 14.5px; letter-spacing: .02em; color: var(--ink-2); animation: rise .9s .15s ease-out both; }
 .gear { width: 44px; height: 44px; margin-right: -12px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
 .gear svg { width: 22px; height: 22px; stroke-width: 1.6; opacity: .8; }
 .gear:active { transform: scale(.88); }
 
-.app { max-width: 600px; margin: 0 auto; padding-top: 28px; padding-bottom: 160px; overflow-x: clip; }
+/* pip: speech line, daily buds, and the character's little habits */
+.pipline { font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.28; color: var(--ink); max-width: 300px; min-height: 2.56em; margin: 6px auto 0; text-wrap: balance; }
+.pipline.swap { animation: lineIn .6s ease-out; }
+.pipline.act { cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: var(--hi); }
+body[data-mode="category"] .pipline { display: none; }
+body[data-mode="category"].saying .pipline { display: block; }
+.progress { display: inline-flex; align-items: center; gap: 10px; height: 38px; margin-top: 8px; padding: 0 16px; border-radius: 19px; background: var(--glass); box-shadow: inset 0 1px 0 var(--edge-hi), var(--lift); color: var(--ink); font-size: 13.5px; font-weight: 500; letter-spacing: .04em; font-variant-numeric: tabular-nums; transition: scale .25s cubic-bezier(.34, 1.56, .64, 1); }
+.progress:active { scale: .96; }
+.buds { display: inline-flex; gap: 5px; }
+.bud { width: 18px; height: 18px; overflow: visible; }
+.bud path { fill: none; stroke: var(--ink-2); stroke-width: 1.6; opacity: .5; }
+.bud.on path { fill: var(--k2); stroke: none; opacity: 1; }
+.buds.bloomed .bud path { fill: var(--sun); }
+.bud.pop { animation: budpop .7s cubic-bezier(.34, 1.7, .5, 1); }
+.plant-svg .eyes { animation: blink 5.5s infinite; transform-box: fill-box; transform-origin: center; }
+.plant-svg .eyes-z, .plant-svg .zz { display: none; }
+.plant.asleep .plant-svg .eyes { display: none; }
+.plant.asleep .plant-svg .eyes-z, .plant.asleep .plant-svg .zz { display: inline; }
+.plant-svg .mouth-b { opacity: 0; transition: opacity .2s; }
+.plant.happy .plant-svg .mouth-b { opacity: 1; }
+.plant.happy .plant-svg .mouth-s { opacity: 0; }
+.plant-svg .ck { opacity: .55; transition: opacity .3s; }
+.plant.happy .plant-svg .ck { opacity: 1; }
+.plant-svg .zz { font-family: var(--serif); font-style: italic; font-size: 13px; fill: var(--ink-2); animation: zz 3.4s ease-in-out infinite; }
+.plant-svg .zz.z2 { animation-delay: 1.6s; }
+.plant-svg .lady { animation: lady 18s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.plant-svg .bee { animation: bee 11s ease-in-out infinite; }
+.plant-svg .wing { animation: wing .16s linear infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.plant-svg .rainbow path { fill: none; stroke-width: 3.2; stroke-linecap: round; opacity: .34; }
+.plant-svg .fl { transform-box: fill-box; transform-origin: center; }
+.plant-svg .fl.pop { animation: flpop .9s cubic-bezier(.34, 1.7, .5, 1) both; }
+.plant.poke .ps { animation: poke .55s cubic-bezier(.3, .7, .3, 1); }
+.petal { position: absolute; left: calc(50% + var(--x, 0px)); top: 18px; width: 9px; height: 12px; border-radius: 60% 40% 60% 40%; background: var(--c, #F6A9BC); opacity: 0; animation: petal 2.6s ease-in forwards; animation-delay: var(--d, 0s); }
+.seed { position: absolute; left: calc(50% - 5px); top: -18px; width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #8A6A45; animation: seedfall 1.1s cubic-bezier(.5, 0, .9, .6) forwards; }
+@keyframes lineIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes budpop { 0% { transform: scale(.3); } 100% { transform: scale(1); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes zz { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(6px, -14px); } }
+@keyframes lady { 0%, 6% { transform: translateX(0) scaleX(1); } 44% { transform: translateX(-46px) scaleX(1); } 50% { transform: translateX(-46px) scaleX(-1); } 94%, 100% { transform: translateX(0) scaleX(-1); } }
+@keyframes bee { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-14px, -8px); } 50% { transform: translate(-4px, 12px); } 75% { transform: translate(10px, -4px); } }
+@keyframes wing { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.3); } }
+@keyframes flpop { from { transform: scale(0) rotate(-60deg); } to { transform: scale(1) rotate(0); } }
+@keyframes poke { 0% { transform: none; } 25% { transform: scale(1.06, .93); } 55% { transform: translateY(-9px) scale(.97, 1.04); } 100% { transform: none; } }
+@keyframes petal { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx, 0px), 170px) rotate(260deg); } }
+@keyframes seedfall { 0% { transform: translateY(0); opacity: 1; } 85% { transform: translateY(152px); opacity: 1; } 100% { transform: translateY(158px) scale(.4); opacity: 0; } }
+@keyframes nudgeHint { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+@media (max-height: 740px) { .plant { width: 148px; height: 167px; } h1 { font-size: 36px; } .pipline { font-size: 17.5px; } .progress { height: 34px; margin-top: 6px; } }
+/* the first hello */
+body[data-intro] .dock, body[data-intro] .progress, body[data-intro] h1 { display: none; }
+body[data-intro] .pipline { font-size: 25px; max-width: 320px; min-height: 3.9em; margin-top: 16px; }
+.intro { text-align: center; padding-top: 6px; }
+.intro-hint { color: var(--ink-2); font-size: 14px; letter-spacing: .06em; margin: 0; animation: nudgeHint 2.2s ease-in-out infinite; }
+.intro .primary { width: auto; padding: 0 36px; margin-top: 4px; }
+.intro-form { max-width: 360px; margin: 0 auto; }
+.intro-form .primary { width: 100%; margin-top: 14px; }
+.intro-form .link { margin-top: 6px; }
+
+/* pip's journal */
+.pj-today { display: flex; align-items: center; gap: 12px; margin: 2px 0 0 2px; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.pj-meta { color: var(--ink-2); font-size: 14px; margin: 8px 2px 20px; }
+.chap { padding: 18px 18px 6px; border-radius: 22px; background: var(--field); margin-bottom: 12px; }
+.chap .cn { font-size: 12px; letter-spacing: .08em; color: var(--ink-2); font-weight: 500; }
+.chap .cn .new { color: var(--hi); font-weight: 700; margin-left: 8px; }
+.chap h3 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 4px 0 10px; letter-spacing: -.01em; line-height: 1.1; }
+.chap p { margin: 0 0 12px; font-family: var(--serif); font-size: 18px; line-height: 1.38; }
+.chap.locked { opacity: .6; }
+.chap.locked h3 { font-style: italic; }
+
+.app { max-width: 600px; margin: 0 auto; padding-top: 28px; padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); overflow-x: clip; }
 
 
 /* task rows: quiet frosted surfaces. focus shows as the warm sun and a soft tint, not a heavy fill */
@@ -222,7 +290,7 @@ h1 em { font-style: italic; font-weight: 400; color: var(--hi); }
 .gname-btn:active svg { opacity: .8; }
 .ghead.small { margin: 0 0 8px 4px; }
 .ghead.small .gname { font-size: 23px; }
-.groups.tight { gap: 26px; }
+.groups.flat { gap: 22px; }
 .gcount { font-size: var(--t-small); font-variant-numeric: tabular-nums; color: var(--ink-2); padding-right: 8px; }
 .none { margin: 0 8px; font-size: 14px; color: var(--ink-2); }
 
@@ -301,6 +369,7 @@ select option { color: #15301F; }
 .danger.armed { background: var(--danger); color: #FFFFFF; }
 .danger.locked { color: var(--ink-2); opacity: .55; }
 .hint { font-size: 13.5px; color: var(--ink-2); margin: 10px 4px 0; }
+.hint.warn { color: var(--sun); font-weight: 500; }
 .shake { animation: nudge .4s; }
 .seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 22px; background: var(--field); }
 .seg .sthumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 18px; background: var(--panel-hi); box-shadow: 0 4px 10px -5px rgba(0, 0, 0, .4); transition: transform .35s cubic-bezier(.3, .8, .3, 1); }
@@ -335,24 +404,27 @@ select option { color: #15301F; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gA" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" style="stop-color:var(--leaf-a)"/><stop offset="1" style="stop-color:var(--leaf-b)"/></linearGradient><linearGradient id="gP" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--pot-a)"/><stop offset="1" style="stop-color:var(--pot-b)"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="gA" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" style="stop-color:var(--leaf-a)"/><stop offset="1" style="stop-color:var(--leaf-b)"/></linearGradient><linearGradient id="gC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--clay-a)"/><stop offset="1" style="stop-color:var(--clay-b)"/></linearGradient><linearGradient id="gP" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--pot-a)"/><stop offset="1" style="stop-color:var(--pot-b)"/></linearGradient></defs></svg>
 <div class="sky" aria-hidden="true"><svg class="leaves" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice">
 <defs><filter id="b1" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.4"/></filter></defs>
 <g filter="url(#b1)" opacity=".55"><path class="fr2 st" d="M452.0,660.0 C392.0,575.0 322.0,505.0 250.0,440.0"/><path class="fr2" d="M441.1,644.9Q454.5,631.4 454.9,612.5Q441.5,625.9 441.1,644.9ZM441.1,644.9Q422.9,639.6 406.0,648.4Q424.3,653.6 441.1,644.9ZM427.7,627.0Q444.8,608.7 444.6,583.5Q427.4,601.9 427.7,627.0ZM427.7,627.0Q403.4,620.3 381.3,632.2Q405.5,638.9 427.7,627.0ZM414.0,609.6Q433.4,587.4 432.2,557.9Q412.7,580.1 414.0,609.6ZM414.0,609.6Q385.4,602.1 359.6,616.3Q388.1,623.8 414.0,609.6ZM400.0,592.6Q420.4,567.7 418.0,535.6Q397.6,560.5 400.0,592.6ZM400.0,592.6Q368.8,584.7 340.7,600.4Q371.9,608.4 400.0,592.6ZM385.8,576.0Q406.1,549.7 402.6,516.7Q382.3,543.0 385.8,576.0ZM385.8,576.0Q353.6,568.1 324.8,584.5Q357.0,592.5 385.8,576.0ZM371.4,559.8Q390.5,533.4 386.1,501.1Q367.0,527.5 371.4,559.8ZM371.4,559.8Q339.7,552.2 311.5,568.5Q343.2,576.1 371.4,559.8ZM356.8,543.8Q374.0,518.5 369.0,488.3Q351.8,513.6 356.8,543.8ZM356.8,543.8Q327.0,536.9 300.6,552.4Q330.4,559.3 356.8,543.8ZM341.9,528.2Q356.8,505.1 351.6,478.1Q336.7,501.2 341.9,528.2ZM341.9,528.2Q315.1,522.1 291.5,536.1Q318.3,542.3 341.9,528.2ZM326.9,512.9Q339.2,492.8 334.1,469.7Q321.9,489.9 326.9,512.9ZM326.9,512.9Q303.9,507.7 283.7,519.9Q306.7,525.0 326.9,512.9ZM311.8,497.9Q321.3,481.2 316.7,462.6Q307.2,479.2 311.8,497.9ZM311.8,497.9Q293.0,493.7 276.6,503.6Q295.3,507.8 311.8,497.9ZM296.5,483.1Q303.5,470.2 299.7,456.0Q292.7,468.9 296.5,483.1ZM296.5,483.1Q282.1,479.9 269.5,487.5Q283.9,490.7 296.5,483.1ZM281.1,468.5Q285.8,459.3 282.9,449.3Q278.2,458.6 281.1,468.5ZM281.1,468.5Q270.9,466.3 262.0,471.6Q272.2,473.9 281.1,468.5ZM265.6,454.2Q268.5,448.3 266.5,442.0Q263.6,447.9 265.6,454.2ZM265.6,454.2Q259.2,452.7 253.6,456.1Q260.0,457.6 265.6,454.2ZM250.0,440.0Q251.9,436.0 250.4,431.7Q248.6,435.8 250.0,440.0ZM250.0,440.0Q245.7,439.0 241.8,441.3Q246.2,442.3 250.0,440.0Z"/><path class="fr2 st" d="M-48.0,330.0 C14.0,262.0 80.0,212.0 170.0,186.0"/><path class="fr2" d="M-36.8,318.0Q-23.9,327.9 -7.8,325.7Q-20.6,315.8 -36.8,318.0ZM-36.8,318.0Q-35.4,301.7 -46.0,289.4Q-47.4,305.6 -36.8,318.0ZM-20.6,301.5Q-3.2,315.5 19.0,312.9Q1.6,298.9 -20.6,301.5ZM-20.6,301.5Q-17.7,279.3 -31.5,261.7Q-34.4,283.9 -20.6,301.5ZM-4.2,285.8Q16.0,302.9 42.2,300.4Q22.1,283.4 -4.2,285.8ZM-4.2,285.8Q0.6,259.9 -14.6,238.4Q-19.3,264.3 -4.2,285.8ZM12.7,271.1Q33.8,289.9 62.0,288.1Q40.9,269.2 12.7,271.1ZM12.7,271.1Q19.3,243.6 4.3,219.6Q-2.3,247.1 12.7,271.1ZM30.0,257.1Q50.4,276.6 78.7,275.7Q58.2,256.2 30.0,257.1ZM30.0,257.1Q38.2,230.1 24.6,205.3Q16.4,232.4 30.0,257.1ZM47.8,244.1Q66.3,263.0 92.8,263.1Q74.3,244.1 47.8,244.1ZM47.8,244.1Q57.0,219.3 45.8,195.3Q36.5,220.1 47.8,244.1ZM66.2,232.0Q81.9,249.3 105.2,250.2Q89.6,232.9 66.2,232.0ZM66.2,232.0Q75.8,210.7 67.2,189.0Q57.7,210.3 66.2,232.0ZM85.3,220.8Q97.7,235.6 116.9,237.1Q104.5,222.4 85.3,220.8ZM85.3,220.8Q94.3,203.8 88.5,185.4Q79.5,202.5 85.3,220.8ZM105.2,210.6Q114.2,222.3 128.8,224.1Q119.8,212.4 105.2,210.6ZM105.2,210.6Q113.0,198.1 109.5,183.8Q101.7,196.3 105.2,210.6ZM125.9,201.4Q131.7,209.8 141.8,211.4Q136.0,203.1 125.9,201.4ZM125.9,201.4Q131.8,193.1 130.1,183.0Q124.1,191.3 125.9,201.4ZM147.4,193.2Q150.8,198.4 156.8,199.7Q153.5,194.4 147.4,193.2ZM147.4,193.2Q151.4,188.4 150.8,182.3Q146.8,187.0 147.4,193.2ZM170.0,186.0Q171.9,189.3 175.6,190.2Q173.7,186.9 170.0,186.0ZM170.0,186.0Q172.6,183.2 172.5,179.4Q169.9,182.2 170.0,186.0Z"/></g>
 <g><path class="fr1 st" d="M445.0,-20.0 C352.0,0.0 252.0,100.0 150.0,340.0"/><path class="fr1" d="M428.2,-15.5Q413.1,-36.7 388.9,-46.0Q404.0,-24.9 428.2,-15.5ZM428.2,-15.5Q413.8,6.1 413.7,32.1Q428.1,10.4 428.2,-15.5ZM414.2,-10.5Q393.5,-34.9 362.8,-43.8Q383.5,-19.4 414.2,-10.5ZM414.2,-10.5Q398.4,17.3 400.5,49.3Q416.3,21.5 414.2,-10.5ZM400.1,-4.2Q374.1,-30.2 337.9,-37.7Q364.0,-11.6 400.1,-4.2ZM400.1,-4.2Q384.1,29.0 388.9,65.6Q405.0,32.4 400.1,-4.2ZM386.0,3.5Q355.1,-22.9 314.7,-28.0Q345.6,-1.6 386.0,3.5ZM386.0,3.5Q370.6,41.1 378.4,81.0Q393.8,43.4 386.0,3.5ZM371.7,12.5Q336.8,-13.2 293.5,-15.3Q328.5,10.3 371.7,12.5ZM371.7,12.5Q357.7,53.5 368.6,95.4Q382.6,54.4 371.7,12.5ZM357.4,22.9Q319.4,-1.1 274.5,-0.2Q312.5,23.8 357.4,22.9ZM357.4,22.9Q345.2,66.1 358.8,108.9Q371.0,65.6 357.4,22.9ZM343.0,34.7Q303.1,13.1 257.8,17.0Q297.7,38.6 343.0,34.7ZM343.0,34.7Q332.9,79.0 348.8,121.5Q358.9,77.2 343.0,34.7ZM328.5,48.0Q287.8,29.1 243.3,35.7Q284.1,54.7 328.5,48.0ZM328.5,48.0Q320.5,92.2 338.2,133.5Q346.2,89.3 328.5,48.0ZM313.9,62.9Q273.5,46.9 230.9,55.7Q271.3,71.8 313.9,62.9ZM313.9,62.9Q308.0,106.0 326.8,145.3Q332.7,102.1 313.9,62.9ZM299.3,79.3Q260.1,66.2 220.2,76.8Q259.4,89.9 299.3,79.3ZM299.3,79.3Q295.3,120.4 314.5,157.0Q318.6,115.9 299.3,79.3ZM284.6,97.4Q247.6,87.0 211.1,98.7Q248.0,109.1 284.6,97.4ZM284.6,97.4Q282.2,135.7 301.2,169.0Q303.7,130.7 284.6,97.4ZM269.9,117.1Q235.8,109.3 203.1,121.5Q237.1,129.3 269.9,117.1ZM269.9,117.1Q268.7,152.0 287.0,181.8Q288.1,146.9 269.9,117.1ZM255.0,138.5Q224.5,132.9 195.9,145.0Q226.4,150.6 255.0,138.5ZM255.0,138.5Q254.9,169.6 271.9,195.6Q272.0,164.5 255.0,138.5ZM240.2,161.7Q213.5,157.9 189.1,169.4Q215.8,173.2 240.2,161.7ZM240.2,161.7Q240.7,188.7 256.1,210.8Q255.5,183.9 240.2,161.7ZM225.3,186.7Q202.7,184.3 182.5,194.8Q205.1,197.2 225.3,186.7ZM225.3,186.7Q226.3,209.4 239.6,227.8Q238.6,205.1 225.3,186.7ZM210.3,213.5Q191.8,212.3 175.7,221.4Q194.2,222.6 210.3,213.5ZM210.3,213.5Q211.5,232.0 222.6,246.8Q221.5,228.3 210.3,213.5ZM195.3,242.2Q180.8,241.7 168.4,249.3Q182.9,249.8 195.3,242.2ZM195.3,242.2Q196.5,256.7 205.4,268.1Q204.2,253.6 195.3,242.2ZM180.2,272.8Q169.4,272.8 160.4,278.7Q171.2,278.7 180.2,272.8ZM180.2,272.8Q181.3,283.6 188.1,292.0Q187.0,281.2 180.2,272.8ZM165.1,305.4Q157.6,305.6 151.5,309.9Q159.0,309.7 165.1,305.4ZM165.1,305.4Q166.0,312.9 170.8,318.6Q169.9,311.2 165.1,305.4ZM150.0,340.0Q143.9,340.3 139.0,344.0Q145.1,343.6 150.0,340.0ZM150.0,340.0Q150.8,346.0 154.7,350.7Q154.0,344.6 150.0,340.0Z"/><path class="fr1 st" d="M-45.0,905.0 C30.0,800.0 105.0,670.0 255.0,540.0"/><path class="fr1" d="M-31.5,885.8Q-10.2,895.8 12.8,890.8Q-8.5,880.8 -31.5,885.8ZM-31.5,885.8Q-34.7,862.5 -51.4,846.0Q-48.2,869.3 -31.5,885.8ZM-18.9,867.7Q8.0,879.9 36.8,873.1Q9.8,860.9 -18.9,867.7ZM-18.9,867.7Q-22.9,838.4 -43.9,817.6Q-39.9,846.9 -18.9,867.7ZM-6.2,849.2Q25.2,863.0 58.5,854.7Q27.1,840.9 -6.2,849.2ZM-6.2,849.2Q-10.6,815.2 -34.8,790.8Q-30.5,824.9 -6.2,849.2ZM6.7,830.3Q41.5,845.2 78.1,835.8Q43.3,820.9 6.7,830.3ZM6.7,830.3Q2.2,792.8 -24.2,765.7Q-19.7,803.3 6.7,830.3ZM19.9,811.1Q56.8,826.6 95.6,816.5Q58.7,800.9 19.9,811.1ZM19.9,811.1Q15.7,771.2 -11.9,742.2Q-7.7,782.0 19.9,811.1ZM33.6,791.5Q71.4,807.4 111.2,796.9Q73.3,781.0 33.6,791.5ZM33.6,791.5Q29.9,750.6 2.0,720.4Q5.7,761.3 33.6,791.5ZM47.7,771.6Q85.4,787.5 125.0,777.1Q87.3,761.2 47.7,771.6ZM47.7,771.6Q44.7,730.8 17.5,700.2Q20.5,741.0 47.7,771.6ZM62.3,751.4Q98.8,767.0 137.3,757.1Q100.8,741.5 62.3,751.4ZM62.3,751.4Q60.3,711.7 34.5,681.5Q36.5,721.2 62.3,751.4ZM77.5,731.0Q112.0,745.9 148.5,736.8Q114.0,721.8 77.5,731.0ZM77.5,731.0Q76.5,693.4 52.9,664.3Q53.9,701.8 77.5,731.0ZM93.5,710.4Q125.1,724.4 158.8,716.2Q127.1,702.2 93.5,710.4ZM93.5,710.4Q93.5,675.7 72.3,648.3Q72.3,682.9 93.5,710.4ZM110.2,689.5Q138.5,702.4 168.7,695.4Q140.5,682.5 110.2,689.5ZM110.2,689.5Q111.0,658.4 92.8,633.3Q91.9,664.4 110.2,689.5ZM127.7,668.5Q152.2,680.0 178.7,674.2Q154.2,662.7 127.7,668.5ZM127.7,668.5Q129.3,641.4 114.0,619.1Q112.5,646.1 127.7,668.5ZM146.2,647.3Q166.7,657.3 189.1,652.7Q168.6,642.7 146.2,647.3ZM146.2,647.3Q148.2,624.5 135.9,605.3Q133.9,628.0 146.2,647.3ZM165.7,626.0Q182.2,634.4 200.5,630.9Q183.9,622.5 165.7,626.0ZM165.7,626.0Q167.9,607.6 158.4,591.6Q156.2,610.0 165.7,626.0ZM186.2,604.6Q199.0,611.3 213.2,608.9Q200.4,602.1 186.2,604.6ZM186.2,604.6Q188.4,590.3 181.5,577.7Q179.3,591.9 186.2,604.6ZM207.9,583.1Q217.1,588.2 227.6,586.6Q218.3,581.5 207.9,583.1ZM207.9,583.1Q209.9,572.7 205.1,563.3Q203.1,573.7 207.9,583.1ZM230.8,561.6Q237.0,565.1 244.1,564.1Q237.9,560.6 230.8,561.6ZM230.8,561.6Q232.4,554.6 229.4,548.1Q227.8,555.1 230.8,561.6ZM255.0,540.0Q259.7,542.8 265.2,542.2Q260.5,539.4 255.0,540.0ZM255.0,540.0Q256.4,534.7 254.3,529.6Q252.9,534.9 255.0,540.0Z"/></g>
 </svg></div>
 
+<div class="scroller" id="scroller">
 <header class="hero pad">
   <div class="topbar">
     <div class="date" id="date"></div>
     <button type="button" class="gear" id="gear" aria-label="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg></button>
   </div>
-  <div class="stage"><div class="plant" id="plant" aria-hidden="true"><div class="ps" id="plantArt"></div><div class="fx" id="plantFx"></div></div></div>
+  <div class="stage"><button type="button" class="plant" id="plant" aria-label="say hi to pip"><div class="ps" id="plantArt"></div><div class="fx" id="plantFx"></div></button></div>
   <h1 id="hello">hello</h1>
-  <div class="sum" id="sum"></div>
+  <p class="pipline" id="pipLine" aria-live="polite"></p>
+  <button type="button" class="progress" id="progress"><span class="buds" id="buds" aria-hidden="true"></span><span id="ptxt"></span></button>
 </header>
 
 <main class="app pad"><div id="view"></div></main>
+</div>
 
 <nav class="dock" aria-label="views and add">
   <div class="dock-in pad">
@@ -370,7 +442,7 @@ select option { color: #15301F; }
   <section class="panel" role="dialog" aria-modal="true" aria-label="task editor">
     <div class="grabber"></div>
     <div id="viewTask">
-      <h2 id="sheetTitle">new task</h2>
+      <h2 id="sheetTitle">plant a task</h2>
       <form id="taskForm" autocomplete="off" novalidate>
         <label class="lab" for="taskName">name</label>
         <input id="taskName" type="text" maxlength="80" placeholder="what needs doing?" autocapitalize="none" enterkeyhint="done">
@@ -381,13 +453,19 @@ select option { color: #15301F; }
           <div><div class="sw-title">recurring</div><div class="sw-hint">stays in your garden until you switch this off</div></div>
           <button type="button" class="switch" id="recSwitch" role="switch" aria-checked="false" aria-label="recurring"><i></i></button>
         </div>
-        <button type="submit" class="primary" id="saveBtn">add task</button>
+        <button type="submit" class="primary" id="saveBtn">plant it</button>
         <div id="delWrap" hidden>
-          <button type="button" class="done-btn" id="doneBtn">task completed</button>
-          <button type="button" class="danger" id="delBtn">remove task</button>
+          <button type="button" class="done-btn" id="doneBtn">harvest</button>
+          <button type="button" class="danger" id="delBtn">pull up</button>
           <p class="hint" id="delHint"></p>
         </div>
       </form>
+    </div>
+    <div id="viewPip" hidden>
+      <div class="sheet-head"><h2>pip's journal</h2><button type="button" class="link" id="pipDone">done</button></div>
+      <div class="pj-today" id="pjToday"></div>
+      <div class="pj-meta" id="pjMeta"></div>
+      <div id="pjList"></div>
     </div>
     <div id="viewSet" hidden>
       <div class="sheet-head"><h2>settings</h2><button type="button" class="link" id="setDone">done</button></div>
@@ -401,6 +479,8 @@ select option { color: #15301F; }
       <p class="hint">auto follows your phone.</p>
       <div class="lab">categories</div>
       <button type="button" class="row-btn" id="setCats"><span><div class="t">rename and organize</div><div class="h">names, icons, add or remove</div></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="lab">pip</div>
+      <button type="button" class="row-btn" id="setHello"><span><div class="t">replay pip's hello</div><div class="h">see the first-run welcome again</div></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="lab">sound</div>
       <div class="switch-row"><div><div class="sw-title">music</div><div class="sw-hint">your own song, looped while tend is open</div></div><button type="button" class="switch" id="swMusic" role="switch" aria-checked="true" aria-label="music"><i></i></button></div>
       <div class="music-card"><div class="mname" id="musicName">no file chosen</div><button type="button" class="chip-btn quiet" id="musicClear" hidden>remove</button><button type="button" class="chip-btn" id="musicPick">choose mp3</button></div>
@@ -409,11 +489,12 @@ select option { color: #15301F; }
       <div class="lab">backup</div>
       <div id="bkBox">
         <div class="bk-row"><button type="button" class="chip-btn" id="bkCopy">copy my tasks</button><button type="button" class="chip-btn" id="bkRestore">restore</button></div>
+        <p class="hint" id="bkWhen"></p>
         <div id="bkPaste" hidden><textarea id="bkText" spellcheck="false" autocapitalize="none" placeholder="paste a copied backup here"></textarea><button type="button" class="primary" id="bkApply" style="margin-top:12px;height:50px">restore from this text</button></div>
-        <p class="hint">use this to move your tasks to a new address, such as the github pages version.</p>
+        <p class="hint">keep a copy somewhere safe, like a note to yourself. you can also use it to move your tasks to a new address.</p>
       </div>
       <div class="lab">tips</div>
-      <p class="hint" style="margin-top:0">tap the sun to focus a task. double tap it for immediate focus (the blue bolt). swipe a task left to harvest it.</p>
+      <p class="hint" style="margin-top:0">tap the sun to focus a task. double tap it for immediate focus (the blue bolt). swipe a task left to harvest it. finish three a day and pip blooms. tap pip to say hi, or the buds to read pip's journal.</p>
     </div>
     <div id="viewCats" hidden>
       <div class="sheet-head"><h2>categories</h2><button type="button" class="link" id="catsDone">done</button></div>
@@ -431,6 +512,7 @@ select option { color: #15301F; }
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
+  var scroller = document.getElementById('scroller');
   var KEY = 'tend.v1';
   var NK = 6;
   var view = 'focus';
@@ -506,17 +588,31 @@ select option { color: #15301F; }
     });
     return '<g transform="translate(' + fx(x) + ' ' + fx(y) + ') rotate(' + fx(ang) + ')"><g class="sw" style="animation-delay:' + fx(-idx * 1.1) + 's"><g' + (isNew ? ' class="gr"' : '') + '><path d="' + d + '" fill="url(#gA)"/><path class="shade" d="' + half + '"/><path class="vein" d="' + vn + '"/></g></g></g>';
   }
-  function plantSvg(n, prev) {
-    var s = '<svg class="plant-svg" viewBox="0 0 188 212" aria-hidden="true">', leaves = '', stem, i;
+  function flowerSvg(x, y, s, kind, pop) {
+    var gold = kind === 'gold', p1 = gold ? '#F8CF4A' : '#F6A9BC', p2 = gold ? '#E5A62A' : '#E57F9B', cc = gold ? '#8A5A2B' : '#F6D58A', np = gold ? 10 : 6, g = '', i;
+    for (i = 0; i < np; i++) g += '<ellipse cx="0" cy="-6.6" rx="' + (gold ? 2.7 : 3.7) + '" ry="' + (gold ? 6.4 : 5.4) + '" fill="' + (i % 2 ? p2 : p1) + '" transform="rotate(' + fx(i * 360 / np) + ')"/>';
+    return '<g transform="translate(' + fx(x) + ' ' + fx(y) + ') scale(' + s + ')"><g class="fl' + (pop ? ' pop' : '') + '">' + g + '<circle r="3.6" fill="' + cc + '"/></g></g>';
+  }
+  function plantSvg(n, prev, o) {
+    o = o || {};
+    var s = '<svg class="plant-svg" viewBox="0 0 188 212" aria-hidden="true">', leaves = '', stem, i, tipX = 94, tipY = 124, clay = o.pot === 'clay', pf = clay ? 'url(#gC)' : 'url(#gP)';
+    if (o.rainbow) {
+      var cols = ['#F28B82', '#F6B26B', '#F9E07A', '#9AD7A0', '#8BC3F0', '#A99BE3', '#D6A5E8'], r;
+      s += '<g class="rainbow">';
+      for (i = 0; i < cols.length; i++) { r = 84 - i * 3.6; s += '<path d="M' + fx(94 - r) + ',152A' + fx(r) + ' ' + fx(r) + ' 0 0 1 ' + fx(94 + r) + ',152" stroke="' + cols[i] + '"/>'; }
+      s += '</g>';
+    }
     s += '<ellipse class="gshadow" cx="94" cy="203.5" rx="50" ry="5.5"/>';
     // the pot sits in front, then the soil, then the plant grows out of it
-    s += '<path d="M60,151H128L121,197Q120.2,202 115,202H73Q67.8,202 67,197Z" fill="url(#gP)"/>' +
-      '<rect x="53" y="141" width="82" height="16" rx="8" fill="url(#gP)"/><rect x="53" y="141" width="82" height="16" rx="8" fill="rgba(255,255,255,.22)"/>' +
+    s += '<path d="M60,151H128L121,197Q120.2,202 115,202H73Q67.8,202 67,197Z" fill="' + pf + '"/>' +
+      '<rect x="53" y="141" width="82" height="16" rx="8" fill="' + pf + '"/><rect x="53" y="141" width="82" height="16" rx="8" fill="rgba(255,255,255,' + (clay ? '.14' : '.22') + ')"/>' +
+      (clay ? '<rect x="61.5" y="165" width="65" height="3.4" fill="rgba(0,0,0,.1)"/>' : '') +
       '<path d="M60.6,157H127.4L126.6,163H61.4Z" fill="rgba(30,50,35,.07)"/>' +
       '<ellipse cx="94" cy="143.4" rx="34" ry="3.2" fill="#3B2F26" opacity=".62"/>';
     if (n < 1) {
       stem = 'M94,145 Q94,135 94,127';
       leaves += leafSvg(94, 128, -56, 25, 0, false) + leafSvg(94, 128, 56, 25, 1, false);
+      tipX = 94; tipY = 118;
     } else {
       var small = n <= 4, step = small ? 19 : (n > 6 ? 12.4 : 15.2);
       var px = function (k) { return 94 + 3.2 * Math.sin(k * 1.3); }, py = function (k) { return 138 - k * step; };
@@ -524,34 +620,42 @@ select option { color: #15301F; }
       for (i = 1; i < n; i++) stem += ' Q' + fx(px(i - 1)) + ',' + fx((py(i - 1) + py(i)) / 2) + ' ' + fx(px(i)) + ',' + fx(py(i));
       for (i = 0; i < n; i++) {
         var top = i === n - 1, side = i % 2 ? 1 : -1, L = (small ? 54 : 45) - i * (small ? 3 : 1.9);
-        var ang = top ? 5 * side : side * (70 - i * 3.6);
-        leaves += leafSvg(px(i), py(i), ang, top ? Math.max(30, L - 4) : Math.max(26, L), i, i >= prev);
+        var ang = top ? 5 * side : side * (70 - i * 3.6), LL = top ? Math.max(30, L - 4) : Math.max(26, L);
+        leaves += leafSvg(px(i), py(i), ang, LL, i, i >= prev);
+        if (top) { tipX = px(i) + LL * Math.sin(ang * Math.PI / 180); tipY = py(i) - LL * Math.cos(ang * Math.PI / 180); }
       }
     }
-    s += '<path class="stem" d="' + stem + '"/>' + leaves +
-      '<g class="face"><circle cx="76.5" cy="179" r="3" fill="rgba(240,120,140,.38)"/><circle cx="111.5" cy="179" r="3" fill="rgba(240,120,140,.38)"/>' +
-      '<path d="M85.5,172.6v.1M102.5,172.6v.1" fill="none" stroke="#2B3A30" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M86.5,177.6q7.5,7.4 15,0" fill="none" stroke="#2B3A30" stroke-width="1.8" stroke-linecap="round"/></g></svg>';
-    return s;
+    s += '<path class="stem" d="' + stem + '"/>' + leaves;
+    if (clay) s += '';
+    if (o.lady) s += '<g class="lady"><g transform="translate(118 138.6)"><ellipse rx="4.6" ry="3.8" fill="#D94B3F"/><path d="M0,-3.8V3.8" stroke="#2B1B18" stroke-width=".8"/><circle cx="-1.9" cy="-.6" r=".9" fill="#2B1B18"/><circle cx="1.9" cy="1" r=".9" fill="#2B1B18"/><circle cx="-1.6" cy="1.9" r=".7" fill="#2B1B18"/><circle cx="1.9" cy="-1.5" r=".7" fill="#2B1B18"/><circle cx="-5.2" cy="0" r="2" fill="#2B1B18"/></g></g>';
+    if (o.flower) s += flowerSvg(tipX, tipY - 3, o.flower === 'gold' ? 1.5 : 1, o.flower, o.pop);
+    s += '<g class="face"><circle class="ck" cx="76.5" cy="179" r="3.2" fill="rgba(240,120,140,.42)"/><circle class="ck" cx="111.5" cy="179" r="3.2" fill="rgba(240,120,140,.42)"/>' +
+      '<g class="eyes"><circle cx="85.5" cy="172.6" r="1.9" fill="#2B3A30"/><circle cx="102.5" cy="172.6" r="1.9" fill="#2B3A30"/></g>' +
+      '<path class="eyes-z" d="M82.6,172.6q2.9,2.8 5.8,0M99.6,172.6q2.9,2.8 5.8,0" fill="none" stroke="#2B3A30" stroke-width="1.7" stroke-linecap="round"/>' +
+      '<path class="mouth-s" d="M90,177.2q4,3.4 8,0" fill="none" stroke="#2B3A30" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path class="mouth-b" d="M86.5,177.6q7.5,7.4 15,0" fill="none" stroke="#2B3A30" stroke-width="1.8" stroke-linecap="round"/></g>' +
+      '<text class="zz" x="124" y="136">z</text><text class="zz z2" x="132" y="124">z</text>';
+    if (o.bee) s += '<g class="bee"><g transform="translate(152 66)"><ellipse rx="6" ry="4.4" fill="#F4C430"/><path d="M-1.8,-4.1V4.1M1.7,-4V4" stroke="#3B2A1A" stroke-width="1.6"/><ellipse class="wing" cx="-1" cy="-4.8" rx="3.6" ry="2.4" fill="rgba(255,255,255,.8)"/><ellipse class="wing" cx="2.4" cy="-4.4" rx="3" ry="2" fill="rgba(255,255,255,.7)"/><circle cx="-6.6" cy="0" r="2.2" fill="#3B2A1A"/></g></g>';
+    return s + '</svg>';
   }
   function iconSvg(k) { return '<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[k] || ICONS.tag) + '</svg>'; }
 
   /* ---------- state ---------- */
+  var DKEY = /^\d{4}-\d\d-\d\d$/;
+  function normPip(d) {
+    d = d && typeof d === 'object' ? d : {};
+    var days = {}, keys = Object.keys(d.days && typeof d.days === 'object' ? d.days : {}).filter(function (k) { return DKEY.test(k); }).sort().slice(-60);
+    keys.forEach(function (k) { days[k] = Math.max(0, Math.min(99, d.days[k] | 0)); });
+    var seen = {}, bl = (Array.isArray(d.bloomed) ? d.bloomed : []).filter(function (k) { if (!DKEY.test(k) || seen[k]) return false; seen[k] = 1; return true; }).sort();
+    var ok = function (k) { return DKEY.test(k) ? k : ''; };
+    return { born: ok(d.born), open: ok(d.open), days: days, bloomed: bl, met: !!d.met, intro: !!d.intro, seen: Math.max(0, d.seen | 0) };
+  }
   function seed() {
-    var names = ['home', 'spouse', 'family', 'financial', 'health'];
-    var cats = names.map(function (n, i) { return { id: 'c_' + n, name: n, k: i, ic: DEFAULT_IC[n] }; });
-    var t = function (name, cat, extra) { return Object.assign({ id: uid(), name: name, cat: 'c_' + cat, focus: false, imm: false, rec: false }, extra || {}); };
+    var names = ['home', 'family', 'health'], ks = { home: 0, family: 2, health: 4 };
+    var cats = names.map(function (n) { return { id: 'c_' + n, name: n, k: ks[n], ic: DEFAULT_IC[n] }; });
     return {
-      v: 1, updated: 0, cats: cats, hidden: [], imports: [],
-      tasks: [
-        t('book the dentist cleaning', 'health', { focus: true }),
-        t('pay the hydro bill', 'financial', { rec: true }),
-        t('plan sunday dinner', 'family', { focus: true }),
-        t('water the plants', 'home', { rec: true }),
-        t('fix the porch light', 'home'),
-        t('pick a date night spot', 'spouse'),
-        t('renew the car insurance', 'financial')
-      ]
+      v: 1, updated: 0, cats: cats, hidden: [], imports: [], pip: normPip(null),
+      tasks: []
     };
   }
   function normalize(d) {
@@ -568,7 +672,7 @@ select option { color: #15301F; }
       });
       var hidden = (Array.isArray(d.hidden) ? d.hidden : []).filter(function (id) { return cats.some(function (c) { return c.id === id; }); });
       var imports = (Array.isArray(d.imports) ? d.imports : []).filter(function (s) { return typeof s === 'string'; });
-      return { v: 1, updated: Number(d.updated) || 0, cats: cats, hidden: hidden, tasks: tasks, imports: imports };
+      return { v: 1, updated: Number(d.updated) || 0, cats: cats, hidden: hidden, tasks: tasks, imports: imports, pip: normPip(d.pip) };
     } catch (e) { return null; }
   }
   function loadLocal() {
@@ -593,36 +697,6 @@ select option { color: #15301F; }
     keys.forEach(function (k, j) { if (m[k] !== undefined) arr[slots[j]] = m[k]; });
   }
 
-  /* ---------- one-time imports (each runs once, is remembered in the saved data, and never re-adds a task already there) ---------- */
-  var IMPORTS = [{
-    id: 'list-2026-11-29',
-    tasks: [
-      ['vacuum basement', 'home'], ['book mtl', 'family'], ['book car service', 'home'], ['refill propane', 'home'],
-      ['submit optometrist claim', 'health'], ['light fixture', 'home'], ['outlet spacers', 'home'], ['luc', 'family'],
-      ['charge and try sleep mask audio', 'health'], ['remove bike rack', 'home'], ['transfer bike footage to hd', 'home'],
-      ['install additional ext cord hook', 'home'], ['garage door opener', 'home'], ['gazebo lighting', 'home'],
-      ['plant strip', 'home'], ['clean/setup bikes', 'home'], ['change name on deed and mortgage', 'financial'],
-      ['send mail to change name mbna (print certificate of divorce and new id)', 'financial'],
-      ['add canada life receipts', 'financial'], ['buy water heater', 'home']
-    ]
-  }];
-  var importDone = false;
-  function importOnce() {
-    if (importDone) return; importDone = true;
-    var changed = false;
-    IMPORTS.forEach(function (imp) {
-      if (state.imports.indexOf(imp.id) >= 0) return;
-      imp.tasks.forEach(function (r) {
-        var name = clean(r[0]);
-        if (state.tasks.some(function (t) { return t.name === name; })) return;
-        var c = state.cats.filter(function (x) { return x.name === r[1]; })[0] || state.cats[0];
-        state.tasks.push({ id: uid(), name: name, cat: c.id, focus: false, imm: false, rec: false });
-      });
-      state.imports.push(imp.id); changed = true;
-    });
-    if (changed) { save(); render(); }
-  }
-
   /* ---------- optional cloud copy (only inside claude.ai) ---------- */
   var remote = null, pushTimer = 0, pushing = false, dirty = false, fails = 0;
   function queueRemote() { if (!remote) return; dirty = true; clearTimeout(pushTimer); pushTimer = setTimeout(pump, 600); }
@@ -636,12 +710,12 @@ select option { color: #15301F; }
   function connect() {
     try {
       var c = window.claude;
-      if (!c || !c.use) { importOnce(); return; }
+      if (!c || !c.use) return;
       Promise.all([c.use('db'), c.use('user')]).then(function (r) {
         var db = r[0], user = r[1];
-        if (!db || !user) { importOnce(); return null; }
+        if (!db || !user) return null;
         return user.id().then(function (id) {
-          if (!id) { importOnce(); return; }
+          if (!id) return;
           var ref = db.doc('data/users/' + id + '/state');
           var first = true;
           ref.onSnapshot(function (snap) {
@@ -653,12 +727,11 @@ select option { color: #15301F; }
               var n = normalize(d);
               if (n) { state = n; saveLocal(); render(); if (!$('#viewCats').hidden) paintCats(); }
             } else if (first && state.updated > ru) { queueRemote(); }
-            first = false; importOnce();
-          }, function () { importOnce(); });
+            first = false;
+          }, function () {});
         });
-      }).catch(function () { importOnce(); });
-    } catch (e) { importOnce(); }
-    setTimeout(importOnce, 5000);
+      }).catch(function () {});
+    } catch (e) {}
   }
 
   /* ---------- sound: small generated chimes for actions, plus your own mp3 as the music ---------- */
@@ -690,7 +763,7 @@ select option { color: #15301F; }
     g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
     osc.connect(g); g.connect(o.dest || audio.fxg); osc.start(t0); osc.stop(t0 + dur + .05);
   }
-  function sfx(name) {
+  function sfx(name, arg) {
     if (!audio.on.fx) return;
     var c = ensureAudio(); if (!c) return;
     if (c.state !== 'running') { try { c.resume(); } catch (e) {} }
@@ -706,6 +779,9 @@ select option { color: #15301F; }
       case 'undo': tone(330, t, .18, { vel: .14, to: 660 }); break;
       case 'drop': tone(660, t, .1, { vel: .12, to: 520 }); break;
       case 'view': tone(1568, t, .09, { vel: .05 }); break;
+      case 'bloom': [523.25, 659.25, 783.99, 987.77, 1318.5, 1568, 2093].forEach(function (f, i) { tone(f, t + i * .085, 1.1, { vel: .17 }); tone(f * 2.005, t + i * .085, .35, { vel: .035 }); }); break;
+      case 'wake': tone(300, t, .55, { type: 'triangle', vel: .1, to: 620, glide: .9 }); tone(784, t + .38, .55, { vel: .15 }); tone(987.8, t + .52, .7, { vel: .13 }); break;
+      case 'pet': tone(1175, t, .14, { vel: .1, to: 1480 }); break;
     }
   }
 
@@ -795,6 +871,278 @@ select option { color: #15301F; }
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden) stopMusic(); else if (audio.gesture) startMusic(); });
 
+
+  /* ---------- pip: a plant to look after. three tasks in a day make it bloom ---------- */
+  var GOAL = 3;
+  var CHAPTERS = [
+    { at: 1, title: 'the first flower', text: ['dear friend,', "today something happened. you finished three things, and then, pop! i grew a flower. i didn't even know i could do that.", 'i think this is what plants are for. (and what friends are for.)'] },
+    { at: 3, title: 'a visitor', text: ['a ladybug landed on my pot this morning. she says her name is dot.', "she told me she's been searching for a garden where things actually get done. i said this is the one. she has moved in. she walks my rim every afternoon, like a very small night watchman."] },
+    { at: 7, title: 'a bigger pot', text: ["my roots were getting cramped. i didn't want to say anything, but this morning there was a new pot, warm and clay-colored and roomy.", "it turns out when you keep growing, the world makes room. i'm choosing to believe that."] },
+    { at: 14, title: 'the bee', text: ["there's a bee now. dot calls him mr. bumble. he hums while i bloom, and honestly it's the nicest sound i know.", 'he asked me the secret to my flowers. i said: a small list, and a friend who finishes it.'] },
+    { at: 21, title: 'after the storm', text: ["it stormed last night. i wasn't scared. i thought about everything you've finished, and how each one was a little drop of rain that got me here.", "this morning there's a rainbow behind me. i don't want to make it weird, but i think it's yours."] },
+    { at: 30, title: 'a garden of our own', text: ["thirty days of blooms. i've been thinking about where i came from. i was a seed in a drawer, and then you showed up with a list.", "i can't say thank you properly, so i grew a golden flower on my head. it's for you. the story keeps going. i have so much left to tell you."] },
+    { at: 45, title: 'the quiet season', text: ['things got quiet in the garden this week. dot was napping, mr. bumble was off visiting his cousins, and i just sat and listened to the light.', 'i used to think growing meant always doing. it turns out roots grow in the quiet too. thank you for the quiet days. they count.'] },
+    { at: 60, title: 'a letter to the seeds', text: ["my golden flower went to seed this week, and i didn't know what to do with them. there were so many!", "i gave a few to dot (she's planting them along my rim, very seriously), a few to mr. bumble, and i kept one in my pocket. (i don't have a pocket. i'm keeping it anyway.)", 'someday there will be another small pot somewhere, with another small plant who gets a friend and a little list. i hope they are as lucky as me.'] },
+    { at: 100, title: 'the hundredth bloom', text: ["one hundred days of blooms. i had to sit down. (i'm a plant. i'm always sitting. but metaphorically.)", 'when i woke up in that small pot, i thought the whole world was a drawer and a window. now there is you, and dot, and mr. bumble, and a rainbow that still turns up on stormy days.', "i don't have the words for this, so here is a promise instead: i'll keep growing for as long as you keep tending. the story isn't over. it just keeps getting softer, and brighter, and more ours."] }
+  ];
+  var LINES = {
+    night: ["shh… i'm half asleep. the garden will keep until morning.", "zzz… oh! sorry. i was dreaming about rain. go rest, okay?", "it's so late. even the moon is yawning.", "the stars are out. i'm counting them and losing track.", "everything can wait until morning. i promise it will still be there.", "i'm tucked in. you should be too.", "dreaming of sunshine. don't mind me.", "the garden is quiet at this hour. i like it."],
+    morning0: ["good morning! i stretched all my leaves just for you.", "i dreamed about sunshine again. ready when you are.", "new day, new leaf. what should we do first?", "the light is so nice on my leaves right now.", "the dew is still on my leaves. good morning!", "i woke up before the alarm. i regret nothing.", "coffee for you, sunlight for me. a good start for both of us.", "morning! i saved you the best spot in the sun.", "a fresh page today. what should we write on it first?", "the birds are loud this morning. i think they're cheering for you."],
+    afternoon0: ["the sun's high. a perfect time to get one small thing done.", "i've been soaking up rays all day. your turn!", "psst. one little task would make my afternoon.", "the light is slanting in just right. very good for leaves, very good for lists.", "i'm warm and a little sleepy. a tiny task would wake us both up.", "halfway through the day. there's still plenty of sun left.", "i saved some sunshine for you. it's in the pot.", "small thing, big satisfaction. pick one?", "i'm here if you want company while you work.", "no pressure, but i'm pretty good at cheering."],
+    evening0: ["not every day needs a bloom. i'm just glad you're here.", "the day's winding down. one small thing still counts.", "evening light is my favorite. almost as good as a finished task.", "the sky is turning peach. i love this part of the day.", "i'm winding down. you can too, or finish one small thing. both are good.", "the day was long enough. whatever you did was enough.", "soft light, soft evening. i'm just glad you came by.", "one tiny thing before dark? or none. i'll be here either way.", "my leaves are curling toward the lamp. it's cozy in here.", "evening check-in! how are you, really?"],
+    one: ["that's one! i felt it in my roots.", "one down. i think i grew a millimeter.", "ooh, one! i'm warming up.", "one drop of water for me. i can feel it spreading to the leaves.", "that's one. the best part of any list is the first thing crossed off.", "one! i did a little wiggle. you didn't see it.", "nice. a good start is half the garden.", "one down, and i feel taller already. (not really, but it feels true.)"],
+    two: ["two! i can almost feel a flower coming.", "one more and i might burst into bloom. no pressure. (a little pressure.)", "so close! my petals are practically packed.", "two! my buds are practically humming.", "two down. i'm going to pretend i'm calm.", "i can smell petals. that's a thing, right?", "so close i could burst. (i'm trying to stay professional.)", "two! if you want to stop here, that's perfectly okay too."],
+    three: ["i bloomed! look at me! look!", "three! i'm a real flower now. a real one!", "we did it again. i'm so proud of us.", "bloom! i did it! (you did it. i helped by being cute.)", "three! look at my petals! please look at my petals!", "i feel like confetti. the flower kind.", "a whole flower, just for finishing. i love it here.", "that's the day. you can rest now, and so can i."],
+    more: ["bonus petals! you're on a roll.", "overflowing! i have flowers coming out of my ears. (i don't have ears.)", "a fourth?! i don't even know where to put the petals.", "you're unstoppable. i'm just a plant in a pot, trying to keep up.", "bonus round! i'm fanning my leaves in awe.", "more than enough, and i still love it.", "the extra ones are my favorites. don't tell the others."],
+    back: ["you're back! i napped a lot. i'm fine. a little dramatic, but fine.", "i missed you. i told the moon about it.", "you're here! i kept your spot in the sun.", "no worries about the days away. gardens grow in the quiet, too.", "welcome back. i've been thinking of things to tell you.", "hi again! i didn't wilt. i barely even sulked."],
+    meet: ["oh! hi. i'm pip. i've been here all along. i just never had anything to say until now."],
+    backup: ["i'd feel better if we saved a copy of the garden. tap here, then copy my tasks.", "psst. it's been a while since we saved a copy of the garden. tap here when you have a minute.", "small worry: if my pot ever got lost, so would your list. tap here to save a copy?", "i'd sleep easier with a backup of the garden. tap here, then copy my tasks."],
+    dot: ["dot is walking the rim of my pot again. she says hi.", "dot told me a joke about aphids. i laughed so hard i dropped a leaf.", "dot says my rim needs a fresh coat of dew. she's very particular.", "dot is napping on my leaf. i'm holding very still.", "dot just carried a crumb the size of herself. she is thrilled.", "dot says thank you for the garden. she doesn't say it often."],
+    bee: ["mr. bumble just buzzed by. i think he likes my flower.", "the bee is humming something. it might be our song.", "mr. bumble is dancing around my flower. i think that's his way of saying hi.", "the bee left some pollen on my nose. i'm calling it a gift.", "mr. bumble hums a different song every day. today's is a good one.", "the bee waved. (do bees wave? he waved.)"],
+    mon: ["it's monday. a small first step counts as a whole step.", "new week. i stretched extra for it.", "mondays are heavy for everyone. one little thing is plenty."],
+    fri: ["friday! the week is almost in the bag.", "end of the week. i'm proud of whatever got done.", "friday light is the best light. i've decided."],
+    weekend: ["it's the weekend. rest counts too. (so does one tiny task.)", "no rush today. i'll be here, soaking up the sun.", "weekend mode: slow, warm, and a little silly.", "a lazy day for me, but i'd happily cheer for one thing."],
+    winter: ["it's snowing somewhere. i can feel it. i'm very cozy in my pot.", "the windows are frosty and i feel very brave.", "winter is when plants rest. you don't have to bloom for me every day.", "i'm wearing my thickest leaves."],
+    spring: ["something in the air smells like new leaves. i think it's me.", "the days are getting longer and i'm getting taller. probably related.", "puddles! i can hear puddles.", "i grew a whole new leaf overnight and i'm not being modest about it."],
+    summer: ["it's warm. i'm basically a solar panel with feelings.", "long light, long shadows. my favorite kind of day.", "someone left a window open and the whole garden is humming.", "i could photosynthesize all day. (that's literally all day.)"],
+    autumn: ["the light's gone golden. i feel like a painting.", "i hear other plants are dropping their leaves. i'm staying put, thanks.", "everything smells like rain and cinnamon.", "cozy season. soft light, small lists."],
+    ny: ["happy new year! my resolution is more sunlight.", "a brand new year. i feel like a fresh seed.", "new year, same pip, slightly taller."],
+    nye: ["last day of the year. we planted a lot, you and i.", "the year is almost done. thank you for tending to me.", "tonight is a good night to look back at what we grew."],
+    anniv: ["it's been a whole year since i woke up in this pot. thank you for every drop.", "happy birthday to me! one whole year since the drawer. you were there for all of it."]
+  };
+  var POKES = ["hehe. hi!", "that tickles!", "boop.", "okay okay, i'm awake.", "are we playing? i love playing.", "…i like it here. (it's the sunlight talking.)", "wheee!", "i felt that in my roots.", "do it again. (no, wait. do it again.)", "you have very warm hands. noted.", "i'm not ticklish. i'm just a little giggly.", "hello, friend!"];
+  var NIGHT_POKES = ["mmf… five more minutes.", "nngh… is it morning yet?", "shh… i'm dreaming. it's a good one."];
+  var INTRO = [
+    { t: 'shh… someone is sleeping.' },
+    { t: "oh! hello. i'm pip.", b: 'hi, pip' },
+    { t: "i don't remember how i got here. one minute i was a seed in a drawer, and the next… sunshine.", b: 'go on' },
+    { t: "i think i'm meant to grow. i hear that's easier with a friend and a little list.", b: 'i can help' },
+    { t: "what's one thing you'd like to get done today? i'll keep an eye on it.", input: true }
+  ];
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  function dkey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function dayNum(k) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(k || ''); return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : null; }
+  function todayCount() { return state.pip.days[dkey()] || 0; }
+  function bloomDays() { return state.pip.bloomed.length; }
+  function unlocked() { var b = bloomDays(); return CHAPTERS.filter(function (c) { return c.at <= b; }).length; }
+  function isNight() { var h = new Date().getHours(); return h >= 22 || h < 5; }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  /* pick the line heard least recently, so pip rarely repeats itself */
+  function pick(arr) {
+    var cur = $('#pipLine').dataset.t, recent = [], c, best = 1e9, set = [], t;
+    try { recent = JSON.parse(lsGet('tend.said') || '[]'); } catch (e) {}
+    if (!Array.isArray(recent)) recent = [];
+    c = arr.filter(function (x) { return x !== cur; }); if (!c.length) c = arr;
+    c.forEach(function (x) { var s = recent.lastIndexOf(x); if (s < best) { best = s; set = [x]; } else if (s === best) set.push(x); });
+    t = set[Math.floor(Math.random() * set.length)];
+    recent.push(t); lsSet('tend.said', JSON.stringify(recent.slice(-30)));
+    return t;
+  }
+  function backupDays() { var t = Number(lsGet('tend.backup')); return t ? Math.max(0, dayNum(dkey()) - dayNum(dkey(new Date(t)))) : null; }
+  function backupDue() {
+    if (!state.tasks.length) return false;
+    var d = backupDays(), born = state.pip.born, age = born ? dayNum(dkey()) - dayNum(born) : 0, ln = lsGet('tend.nudge');
+    if (d === null ? age < 3 : d < 14) return false;
+    return !(ln && dayNum(dkey()) - dayNum(ln) < 3);
+  }
+  function paintBackup() {
+    var d = backupDays(), e = $('#bkWhen');
+    e.textContent = d === null ? 'not backed up yet.' : d === 0 ? 'last backed up today.' : d === 1 ? 'last backed up yesterday.' : 'last backed up ' + d + ' days ago.';
+    e.classList.toggle('warn', d === null ? state.tasks.length > 0 : d >= 14);
+  }
+  function markBackup() { lsSet('tend.backup', String(Date.now())); sessionNudge = false; lineCache.key = ''; paintBackup(); paintPip(); }
+  /* a finished task earns one drop of water; the third of the day makes pip bloom */
+  function credit() {
+    var k = dkey(), p = state.pip, before = p.days[k] || 0, bloomed = false, chapter = null;
+    p.days[k] = before + 1;
+    if (!p.born) p.born = k;
+    if (before + 1 === GOAL && p.bloomed.indexOf(k) < 0) {
+      p.bloomed.push(k); bloomed = true;
+      chapter = CHAPTERS.filter(function (c) { return c.at === p.bloomed.length; })[0] || null;
+    }
+    var keep = Object.keys(p.days).sort().slice(-60), nd = {}; keep.forEach(function (x) { nd[x] = p.days[x]; }); p.days = nd;
+    return { key: k, n: before + 1, bloomed: bloomed, chapter: chapter };
+  }
+  function uncredit(k) {
+    var p = state.pip, n = p.days[k] || 0; if (!n) return;
+    p.days[k] = n - 1;
+    if (n === GOAL) { var i = p.bloomed.indexOf(k); if (i >= 0) p.bloomed.splice(i, 1); }
+  }
+  function plantOpts() {
+    var u = unlocked(), n = todayCount();
+    return { flower: u >= 6 ? 'gold' : (n >= GOAL ? 'pink' : ''), pot: u >= 3 ? 'clay' : 'cream', lady: u >= 2, bee: u >= 4, rainbow: u >= 5 };
+  }
+  var popNext = false, sessionNudge = false, sessionMeet = false, sessionAway = 0, introStep = 0, introPreview = false, pokes = 0;
+  function introActive() { return introPreview || (!state.pip.intro && !state.tasks.length); }
+  function ensurePip() { if (state.tasks.length && !state.pip.intro) { state.pip.intro = true; saveLocal(); } }
+  function bootPip() {
+    var p = state.pip, t = dkey();
+    if (state.tasks.length && !p.met) { sessionMeet = true; p.met = true; }
+    if (p.open) { var d = dayNum(t) - dayNum(p.open); if (d >= 2) sessionAway = d; }
+    p.open = t; if (!p.born) p.born = t;
+    sessionNudge = !introActive() && backupDue();
+    saveLocal();
+  }
+  var lineCache = { key: '', text: '', kind: '' }, lineKind = '';
+  var SOUTH = /^(Australia|Antarctica)\/|^Pacific\/(Auckland|Fiji|Tongatapu|Apia|Chatham)|^America\/(Sao_Paulo|Argentina|Santiago|Montevideo|Lima|La_Paz|Asuncion)|^Africa\/(Johannesburg|Maseru|Windhoek|Maputo|Harare|Lusaka|Gaborone|Mbabane)|^Indian\/(Mauritius|Reunion)/;
+  function season() {
+    var m = new Date().getMonth(), south = false, s = Math.floor(((m + 1) % 12) / 3);
+    try { south = SOUTH.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) {}
+    if (south) s = (s + 2) % 4;
+    return ['winter', 'spring', 'summer', 'autumn'][s];
+  }
+  function specialPool() {
+    var d = new Date(), md = pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()), b = state.pip.born;
+    if (b && b.slice(0, 4) < String(d.getFullYear()) && b.slice(5) === md) return { k: 'anniv', pool: LINES.anniv };
+    if (md === '01-01') return { k: 'ny', pool: LINES.ny };
+    if (md === '12-31') return { k: 'nye', pool: LINES.nye };
+    return null;
+  }
+  function baseLine() {
+    if (introActive()) { lineKind = ''; return INTRO[introStep].t; }
+    var h = new Date().getHours(), n = todayCount(), u = unlocked(), night = isNight(), dow = new Date().getDay();
+    var tod = night ? 'night' : h < 11 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+    var meet = sessionMeet && n === 0, aw = !meet && sessionAway >= 2 && n === 0, nudge = !meet && !aw && sessionNudge && n === 0 && !night;
+    var sp = !meet && !nudge && n < GOAL ? specialPool() : null;
+    var key = [dkey(), tod, Math.min(n, GOAL + 1), u, meet ? 'm' : '', aw ? 'a' : '', nudge ? 'b' : '', sp ? sp.k : ''].join('|');
+    if (lineCache.key === key) { lineKind = lineCache.kind; return lineCache.text; }
+    var pool, kind = '', ex = [];
+    if (meet) pool = LINES.meet;
+    else if (aw) pool = LINES.back;
+    else if (nudge) { pool = LINES.backup; kind = 'backup'; lsSet('tend.nudge', dkey()); }
+    else if (n > GOAL) pool = LINES.more;
+    else if (n === GOAL) pool = LINES.three;
+    else if (n === 2) pool = LINES.two;
+    else if (n === 1) pool = LINES.one;
+    else {
+      pool = LINES[tod + (night ? '' : '0')];
+      if (!night) {
+        ex = ex.concat(LINES[season()], dow === 1 ? LINES.mon : dow === 5 ? LINES.fri : (dow === 0 || dow === 6) ? LINES.weekend : []);
+        if (u >= 2) ex = ex.concat(LINES.dot);
+        if (u >= 4) ex = ex.concat(LINES.bee);
+        if (Math.random() < .4) pool = ex;
+      }
+    }
+    if (sp && !night && Math.random() < .7) pool = sp.pool;
+    lineCache = { key: key, text: pick(pool), kind: kind }; lineKind = kind;
+    return lineCache.text;
+  }
+  function setLine(text) {
+    var l = $('#pipLine'); if (l.dataset.t === text) return;
+    l.dataset.t = text; l.textContent = text;
+    l.classList.remove('swap'); void l.offsetWidth; l.classList.add('swap');
+  }
+  var say = { t: 0, active: false };
+  function pipSay(text, ttl) {
+    clearTimeout(say.t); say.active = true; lineKind = ''; document.body.classList.add('saying'); setLine(text);
+    say.t = setTimeout(function () { say.active = false; document.body.classList.remove('saying'); paintPip(); }, ttl || 5000);
+  }
+  var BUD = '<svg class="bud__CLS__" viewBox="0 0 24 24"><path d="M12 3c3.5 3 5 6 5 9a5 5 0 0 1-10 0c0-3 1.5-6 5-9z"/></svg>';
+  function budsHtml(n, popIdx) {
+    var s = '', i;
+    for (i = 0; i < GOAL; i++) s += BUD.replace('__CLS__', (i < n ? ' on' : '') + (i === popIdx ? ' pop' : ''));
+    return s;
+  }
+  function paintPip(popIdx) {
+    var intro = introActive(), n = todayCount();
+    if (intro) document.body.setAttribute('data-intro', '1'); else document.body.removeAttribute('data-intro');
+    var b = $('#buds'); b.innerHTML = budsHtml(n, popIdx); b.classList.toggle('bloomed', n >= GOAL);
+    $('#ptxt').textContent = n > GOAL ? n + ' / ' + GOAL + ' · bonus' : n + ' / ' + GOAL + (n >= GOAL ? ' · bloomed' : ' today');
+    $('#progress').setAttribute('aria-label', "pip's journal, " + Math.min(n, GOAL) + ' of ' + GOAL + ' today');
+    if (!say.active) setLine(baseLine());
+    var ln = $('#pipLine'), act = !say.active && !intro && lineKind === 'backup';
+    ln.classList.toggle('act', act);
+    if (act) { ln.setAttribute('role', 'button'); ln.tabIndex = 0; } else { ln.removeAttribute('role'); ln.removeAttribute('tabindex'); }
+    $('#plant').classList.toggle('asleep', intro ? introStep === 0 : isNight());
+  }
+  function petals() {
+    var fxl = $('#plantFx'), cols = ['#F6A9BC', '#F9E07A', '#FFFFFF', '#E57F9B'], i;
+    for (i = 0; i < 14; i++) {
+      var s = el('span', 'petal'); s.style.setProperty('--x', Math.round(rnd(-46, 46)) + 'px'); s.style.setProperty('--dx', Math.round(rnd(-50, 50)) + 'px');
+      s.style.setProperty('--d', (i * .07).toFixed(2) + 's'); s.style.setProperty('--c', cols[i % cols.length]); fxl.appendChild(s);
+    }
+    setTimeout(function () { Array.prototype.forEach.call(fxl.querySelectorAll('.petal'), function (x) { x.remove(); }); }, 3600);
+  }
+  function celebrate(info, via) {
+    dance(via === 'editor' ? 'up' : 'near');
+    paintPip(info.n <= GOAL ? info.n - 1 : -1);
+    pipSay(info.bloomed ? pick(LINES.three) : info.n === 1 ? pick(LINES.one) : info.n === 2 ? pick(LINES.two) : pick(LINES.more), info.bloomed ? 9000 : 5200);
+    if (info.bloomed) {
+      setTimeout(function () { sfx('bloom'); }, 650); petals();
+      if (info.chapter) setTimeout(function () { if (sheetEl.hidden && !introActive()) openPip(); }, 3800);
+    }
+  }
+  function petPip() {
+    var pl = $('#plant');
+    if (introActive() && introStep === 0) { introStep = 1; sfx('wake'); pl.classList.remove('happy'); void pl.offsetWidth; pl.classList.add('happy'); setTimeout(function () { pl.classList.remove('happy'); }, 1300); render(); return; }
+    if (introActive()) return;
+    pl.classList.remove('poke'); void pl.offsetWidth; pl.classList.add('poke');
+    sfx('pet');
+    pipSay(pick(isNight() ? NIGHT_POKES : POKES), 3800);
+  }
+  function endIntro(name) {
+    var p = state.pip; p.intro = true; p.met = true; if (!p.born) p.born = dkey();
+    introPreview = false;
+    if (!name) { save(); render(); fadeIn(0); pipSay("no rush. i'll be here whenever you want to plant something.", 6000); return; }
+    var t = { id: uid(), name: name, cat: state.cats[0].id, focus: true, imm: false, rec: false };
+    state.tasks.push(t); save(); sfx('add');
+    var fxl = $('#plantFx'), sd = el('span', 'seed'); fxl.appendChild(sd); setTimeout(function () { sd.remove(); }, 1300);
+    render(t.id); fadeIn(0);
+    pipSay("a seed! i put it in the sun already. when it's done, swipe it left or tap it and press harvest. i'll cheer.", 10000);
+  }
+  function renderIntro(host) {
+    var st = INTRO[introStep], box = el('div', 'intro');
+    if (introStep === 0) box.appendChild(el('p', 'intro-hint', 'tap pip to wake it'));
+    else if (st.input) {
+      var f = el('form', 'intro-form'); f.noValidate = true; f.setAttribute('autocomplete', 'off');
+      var inp = el('input'); inp.id = 'firstTask'; inp.type = 'text'; inp.maxLength = 80; inp.placeholder = 'e.g. call the plumber';
+      inp.setAttribute('autocapitalize', 'none'); inp.setAttribute('enterkeyhint', 'done'); inp.setAttribute('aria-label', 'your first task');
+      var go = el('button', 'primary', 'plant it'); go.type = 'submit';
+      var later = el('button', 'link', 'maybe later'); later.type = 'button';
+      f.appendChild(inp); f.appendChild(go); f.appendChild(later); box.appendChild(f);
+      f.addEventListener('submit', function (e) { e.preventDefault(); var nm = clean(inp.value); if (!nm) { nudge(inp); inp.focus({ preventScroll: true }); return; } endIntro(nm); });
+      later.addEventListener('click', function () { endIntro(''); });
+    } else {
+      var b = el('button', 'primary', st.b); b.type = 'button';
+      b.addEventListener('click', function () { introStep++; sfx('view'); render(); });
+      box.appendChild(b);
+    }
+    host.appendChild(box);
+    if (st.input) { var fi = host.querySelector('#firstTask'); if (fi) try { fi.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function prettyDate(k) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(k || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }).toLowerCase() : ''; }
+  function paintJournal(seenBefore) {
+    var p = state.pip, bd = bloomDays(), u = unlocked(), n = todayCount(), next = CHAPTERS.filter(function (c) { return c.at > bd; })[0], i;
+    var td = $('#pjToday'); td.textContent = '';
+    var bw = el('span', 'buds' + (n >= GOAL ? ' bloomed' : '')); bw.innerHTML = budsHtml(n, -1); td.appendChild(bw);
+    td.appendChild(el('span', '', n + ' / ' + GOAL + ' today'));
+    $('#pjMeta').textContent = bd + (bd === 1 ? ' bloom day' : ' bloom days') + (next ? ' · ' + (next.at - bd) + ' more until the next page' : ' · the story keeps growing');
+    var list = $('#pjList'); list.textContent = '';
+    var card = function (cn, title, text, isNew, locked) {
+      var a = el('article', 'chap' + (locked ? ' locked' : '')), h = el('div', 'cn', cn);
+      if (isNew) h.appendChild(el('span', 'new', 'new'));
+      a.appendChild(h); a.appendChild(el('h3', '', title));
+      text.forEach(function (t) { a.appendChild(el('p', '', t)); });
+      list.appendChild(a);
+    };
+    if (next) card('chapter ' + (u + 1), 'a page not written yet', ['pip is saving this one for later.'], false, true);
+    for (i = u - 1; i >= 0; i--) card('chapter ' + (i + 1), CHAPTERS[i].title, CHAPTERS[i].text, i + 1 > seenBefore, false);
+    var when = prettyDate(p.born);
+    card('the beginning', 'a small pot', ['i woke up in a small pot, in a very bright place' + (when ? ' on ' + when : '') + '. you were there, holding a list.', "that's how this story starts."], false, false);
+  }
+  function openPip() {
+    sheet.id = null; sheet.draft = null; sheet.from = null;
+    var before = state.pip.seen;
+    showView('pip'); paintJournal(before); showSheet();
+    state.pip.seen = unlocked(); saveLocal();
+  }
+  function scheduleMidnight() {
+    var n = new Date(), ms = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 3) - n;
+    setTimeout(function () { lineCache.key = ''; render(); scheduleMidnight(); }, ms);
+  }
+
   /* ---------- small helpers ---------- */
   var toastTimer = 0;
   function toast(msg, label, fn) {
@@ -807,16 +1155,19 @@ select option { color: #15301F; }
     t.classList.toggle('has-act', !!label); t.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, label ? 5600 : 2600);
   }
-  /* harvest: clear a finished task, with a few seconds to take it back */
-  function harvest(id, verb) {
+  /* harvest: clear a finished task (it waters pip), or pull one up (it doesn't), with a few seconds to take it back */
+  function harvest(id, verb, via) {
     var i = -1; state.tasks.forEach(function (t, k) { if (t.id === id) i = k; });
     if (i < 0) return;
-    var t = state.tasks.splice(i, 1)[0];
+    var t = state.tasks.splice(i, 1)[0], gain = verb !== 'pulled up', info = gain ? credit() : null;
+    if (info && info.bloomed) popNext = true;
     save(); render();
     var nm = t.name.length > 24 ? t.name.slice(0, 23) + '…' : t.name;
-    sfx(verb === 'completed' ? 'complete' : 'remove');
-    toast((verb || 'harvested') + ' ' + nm, 'undo', function () {
+    sfx(gain ? 'complete' : 'remove');
+    if (info) celebrate(info, via);
+    toast((gain ? 'harvested ' : 'pulled up ') + nm + (info ? ' · ' + info.n + ' / ' + GOAL : ''), 'undo', function () {
       state.tasks.splice(Math.min(i, state.tasks.length), 0, t);
+      if (info) uncredit(info.key);
       save(); render(t.id); sfx('undo');
     });
   }
@@ -897,7 +1248,7 @@ select option { color: #15301F; }
       li.style.transition = 'transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s';
       if (go && !t.rec) {
         li.style.transform = 'translateX(-115%)'; li.style.opacity = '0';
-        setTimeout(function () { harvest(t.id); }, 260);
+        setTimeout(function () { harvest(t.id, 'harvested', 'swipe'); }, 260);
       } else {
         li.style.transform = ''; li.style.setProperty('--p', 0); li.classList.remove('armed');
         if (go && t.rec) toast('recurring tasks stay until recurring is switched off.');
@@ -915,26 +1266,34 @@ select option { color: #15301F; }
 
   /* ---------- the three views ---------- */
 
+  function freshGarden(host) {
+    var q = el('div', 'quiet');
+    q.appendChild(el('h2', '', 'a fresh garden'));
+    q.appendChild(el('p', '', 'nothing is planted yet. add your first task and watch it grow.'));
+    var b = el('button', 'primary', 'plant a task'); b.type = 'button';
+    b.addEventListener('click', function () { openTask(null); });
+    q.appendChild(b); host.appendChild(q);
+  }
   function renderFocus(host) {
+    if (!state.tasks.length) { freshGarden(host); return; }
     var f = state.tasks.filter(function (t) { return t.focus; });
     if (!f.length) {
       var q = el('div', 'quiet');
-      q.appendChild(el('h2', '', 'nothing in focus'));
+      q.appendChild(el('h2', '', 'nothing in the sun yet'));
       q.appendChild(el('p', '', 'pick the tasks that matter most from the category view. they will rest here.'));
       var b = el('button', 'primary', 'choose tasks'); b.type = 'button';
       b.addEventListener('click', function () { setView('category'); });
       q.appendChild(b); host.appendChild(q);
       return;
     }
-    var wrap = el('div', 'groups tight');
+    var wrap = el('div', 'groups flat');
     state.cats.forEach(function (c) {
       var ts = f.filter(function (t) { return t.cat === c.id; });
       if (!ts.length) return;
+      // tasks stay together by category (and reorder within it), but without a heading
       var sec = el('section', 'group'); sec.style.setProperty('--k', kvar(c)); sec.style.setProperty('--i', String(Math.min(wrap.childNodes.length, 6)));
-      var head = el('div', 'ghead small');
-      var gi = el('span', 'gico'); gi.innerHTML = iconSvg(c.ic);
-      head.appendChild(gi); head.appendChild(el('h2', 'gname', c.name)); head.appendChild(el('span', 'gcount', String(ts.length)));
-      sec.appendChild(head); sec.appendChild(listOf(ts, 'group'));
+      sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', c.name);
+      sec.appendChild(listOf(ts, 'flat'));
       wrap.appendChild(sec);
     });
     host.appendChild(wrap);
@@ -991,21 +1350,23 @@ select option { color: #15301F; }
 
   function render(popId) {
     document.body.dataset.mode = view;
-    paintSum();
+    ensurePip(); paintPip();
     Array.prototype.forEach.call(document.querySelectorAll('.nav button'), function (b) {
       b.setAttribute('aria-pressed', b.dataset.mode === view ? 'true' : 'false');
     });
     var n = state.tasks.length, fc = focusCount();
-    var ln = Math.min(fc, 9), pl = $('#plant');
-    if (pl.dataset.n !== String(ln)) { $('#plantArt').innerHTML = plantSvg(ln, pl.dataset.n === undefined ? ln : +pl.dataset.n); pl.dataset.n = String(ln); }
+    var ln = Math.min(fc, 9), pl = $('#plant'), po = plantOpts(), sig = ln + JSON.stringify(po);
+    if (pl.dataset.sig !== sig) {
+      po.pop = popNext; popNext = false;
+      $('#plantArt').innerHTML = plantSvg(ln, pl.dataset.n === undefined ? ln : +pl.dataset.n, po);
+      pl.dataset.n = String(ln); pl.dataset.sig = sig;
+    }
     $('.nav [data-mode="focus"]').setAttribute('aria-label', fc ? 'focus, ' + fc + (fc === 1 ? ' task' : ' tasks') : 'focus');
 
     var host = $('#view'); host.textContent = '';
-    if (view === 'focus') renderFocus(host);
-    else if (!n) {
-      var q = el('div', 'quiet'); q.appendChild(el('h2', '', 'a fresh garden')); q.appendChild(el('p', '', 'tap the plus to plant your first task.'));
-      host.appendChild(q);
-    }
+    if (introActive()) renderIntro(host);
+    else if (view === 'focus') renderFocus(host);
+    else if (!n) freshGarden(host);
     else renderCategory(host);
 
     if (popId) {
@@ -1025,13 +1386,7 @@ select option { color: #15301F; }
   function setView(m) {
     if (m === view) return;
     view = m; sfx('view'); render(); fadeIn(m === 'category' ? 20 : -20);
-    window.scrollTo(0, 0);
-  }
-  function paintSum() {
-    var n = state.tasks.length, f = focusCount(), im = immCount(), s;
-    if (view === 'focus') s = f ? f + ' in focus' + (im ? ' · ' + im + ' immediate' : '') : 'a quiet day';
-    else s = state.cats.length + ' categories · ' + n + (n === 1 ? ' task' : ' tasks');
-    $('#sum').textContent = s;
+    scroller.scrollTop = 0;
   }
   function paintHello() {
     var d = new Date(), h = d.getHours();
@@ -1078,7 +1433,7 @@ select option { color: #15301F; }
     e.preventDefault();
     var container = li.parentNode;
     var items = Array.prototype.slice.call(container.children).filter(function (x) { return x.dataset.key; });
-    var sy = window.scrollY;
+    var sy = scroller.scrollTop;
     var rects = items.map(function (x) { var r = x.getBoundingClientRect(); return { top: r.top + sy, h: r.height }; });
     var i0 = items.indexOf(li);
     drag = {
@@ -1096,7 +1451,7 @@ select option { color: #15301F; }
   function onMove(e) { if (drag && e.pointerId === drag.pid) { drag.cy = e.clientY; update(); } }
   function update() {
     var d = drag; if (!d) return;
-    var y = (d.cy - d.startY) + (window.scrollY - d.startScroll);
+    var y = (d.cy - d.startY) + (scroller.scrollTop - d.startScroll);
     d.li.style.transform = 'translateY(' + y + 'px)';
     var me = d.rects[d.i0], center = me.top + me.h / 2 + y, t = 0;
     d.rects.forEach(function (r, j) { if (j !== d.i0 && r.top + r.h / 2 < center) t++; });
@@ -1112,10 +1467,10 @@ select option { color: #15301F; }
   }
   function loop() {
     var d = drag; if (!d) return;
-    var vh = window.innerHeight, top = 120, bottom = vh - 140, v = 0;
+    var vh = scroller.clientHeight, top = 120, bottom = vh - 140, v = 0;
     if (d.cy < top) v = -Math.min(18, Math.ceil((top - d.cy) / 5));
     else if (d.cy > bottom) v = Math.min(18, Math.ceil((d.cy - bottom) / 5));
-    if (v) { window.scrollBy(0, v); update(); }
+    if (v) { scroller.scrollTop += v; update(); }
     d.raf = requestAnimationFrame(loop);
   }
   function endDrag(commit) {
@@ -1161,13 +1516,13 @@ select option { color: #15301F; }
     setTimeout(function () { if (!sheetEl.classList.contains('open')) sheetEl.hidden = true; }, 300);
     disarm();
   }
-  function showView(v) { $('#viewTask').hidden = v !== 'task'; $('#viewCats').hidden = v !== 'cats'; $('#viewSet').hidden = v !== 'set'; }
+  function showView(v) { $('#viewTask').hidden = v !== 'task'; $('#viewCats').hidden = v !== 'cats'; $('#viewSet').hidden = v !== 'set'; $('#viewPip').hidden = v !== 'pip'; }
   function paintSet() {
     var seg = $('#themeSeg'); seg.dataset.v = pref;
     Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) { b.setAttribute('aria-checked', b.dataset.themeOpt === pref ? 'true' : 'false'); });
     $('#swMusic').setAttribute('aria-checked', audio.on.music ? 'true' : 'false');
     $('#swFx').setAttribute('aria-checked', audio.on.fx ? 'true' : 'false');
-    paintMusic();
+    paintMusic(); paintBackup();
   }
   function openSettings() {
     sheet.id = null; sheet.draft = null; sheet.from = null;
@@ -1182,44 +1537,47 @@ select option { color: #15301F; }
   function setSwitch(on) { $('#recSwitch').setAttribute('aria-checked', on ? 'true' : 'false'); }
   function paintTask() {
     var d = sheet.draft, editing = !!sheet.id;
-    $('#sheetTitle').textContent = editing ? 'edit task' : 'new task';
+    $('#sheetTitle').textContent = editing ? 'edit task' : 'plant a task';
     $('#taskName').value = d.name;
     fillSelect(); setSwitch(d.rec);
-    $('#saveBtn').textContent = editing ? 'save changes' : 'add task';
+    $('#saveBtn').textContent = editing ? 'save changes' : 'plant it';
     $('#delWrap').hidden = !editing;
     updateDel();
   }
-  function dance() {
-    var pl = $('#plant'), fx = $('#plantFx');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  function dance(mode) {
+    var pl = $('#plant'), fxl = $('#plantFx');
+    if (mode === 'near' && scroller.scrollTop > 160) return;
+    if (mode === 'up') { try { scroller.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { scroller.scrollTop = 0; } }
     setTimeout(function () {
       pl.classList.remove('happy'); void pl.offsetWidth; pl.classList.add('happy');
       for (var i = 0; i < 6; i++) {
         var h = el('span', 'heart'); h.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.4 4.4 0 0 1 8-2.4A4.4 4.4 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>';
         h.style.setProperty('--x', (-44 + i * 17 + (i % 2 ? 6 : -4)) + 'px'); h.style.setProperty('--d', (i * 0.12) + 's');
-        fx.appendChild(h);
+        fxl.appendChild(h);
       }
-      setTimeout(function () { pl.classList.remove('happy'); fx.textContent = ''; }, 2400);
-    }, 420);
+      setTimeout(function () { pl.classList.remove('happy'); Array.prototype.forEach.call(fxl.querySelectorAll('.heart'), function (x) { x.remove(); }); }, 2400);
+    }, mode === 'up' ? 420 : 0);
   }
   function completeTask(id) {
     var t = find(id); if (!t) return;
-    closeSheet(); dance();
+    closeSheet();
     if (t.rec) {
+      var info = credit(); if (info.bloomed) popNext = true;
       t.focus = false; t.imm = false; save(); render(); sfx('complete');
-      toast('nicely done. it stays since it recurs.');
-    } else harvest(id, 'completed');
+      celebrate(info, 'editor');
+      toast('nicely done. it stays since it recurs. · ' + info.n + ' / ' + GOAL);
+    } else harvest(id, 'harvested', 'editor');
   }
   function updateDel() {
     var b = $('#delBtn'), locked = !!(sheet.draft && sheet.draft.rec);
     disarm();
     b.classList.toggle('locked', locked);
     b.setAttribute('aria-disabled', locked ? 'true' : 'false');
-    $('#delHint').textContent = locked ? "recurring tasks can't be removed. switch recurring off to remove this one. completing one keeps it for next time." : '';
+    $('#delHint').textContent = locked ? "recurring tasks can't be pulled up. switch recurring off to pull this one up. harvesting one keeps it for next time." : '';
   }
   function disarm() {
     clearTimeout(sheet.armed); sheet.armed = 0;
-    var b = $('#delBtn'); b.classList.remove('armed'); b.textContent = 'remove task';
+    var b = $('#delBtn'); b.classList.remove('armed'); b.textContent = 'pull up';
   }
   function readDraft() {
     if (!sheet.draft) return;
@@ -1297,18 +1655,19 @@ select option { color: #15301F; }
   $('#musicClear').addEventListener('click', function () { idbDel('music', function () { audio.stored = false; stopMusic(); loadMusic(); toast('music removed.'); }); });
   $('#bkCopy').addEventListener('click', function () {
     var txt = JSON.stringify(state);
-    var done = function () { toast('copied. paste it in the restore box on the other version.'); };
+    var done = function () { markBackup(); toast('copied. paste it somewhere safe, like a note to yourself.'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { showBackup(txt); });
     else showBackup(txt);
   });
   function showBackup(txt) { $('#bkPaste').hidden = false; var ta = $('#bkText'); ta.value = txt; ta.focus(); ta.select(); toast('select all and copy this text.'); }
+  $('#bkText').addEventListener('copy', markBackup);
   $('#bkRestore').addEventListener('click', function () { var b = $('#bkPaste'); b.hidden = !b.hidden; if (!b.hidden) { $('#bkText').value = ''; $('#bkText').focus(); } });
   $('#bkApply').addEventListener('click', function () {
     var n = null;
     try { n = normalize(JSON.parse($('#bkText').value)); } catch (e) {}
     if (!n) { toast("that doesn't look like a tend backup."); return; }
     state = n; state.updated = Date.now(); save(); render(); $('#bkPaste').hidden = true; $('#bkText').value = '';
-    toast('restored ' + state.tasks.length + ' tasks.');
+    markBackup(); toast('restored ' + state.tasks.length + ' tasks.');
   });
   $('#swFx').addEventListener('click', function () { audio.on.fx = !audio.on.fx; saveSound(); paintSet(); if (audio.on.fx) sfx('on'); });
   $('#setDone').addEventListener('click', closeSheet);
@@ -1324,6 +1683,13 @@ select option { color: #15301F; }
     else if (sheet.from === 'set') { sheet.from = null; showView('set'); paintSet(); }
     else closeSheet();
   });
+  $('#plant').addEventListener('click', petPip);
+  $('#progress').addEventListener('click', openPip);
+  function openBackupFromPip() { if (lineKind !== 'backup' || say.active) return; sfx('view'); openSettings(); setTimeout(function () { var b = $('#bkBox'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 380); }
+  $('#pipLine').addEventListener('click', openBackupFromPip);
+  $('#pipLine').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBackupFromPip(); } });
+  $('#pipDone').addEventListener('click', closeSheet);
+  $('#setHello').addEventListener('click', function () { closeSheet(); introStep = 0; introPreview = true; render(); fadeIn(0); scroller.scrollTop = 0; });
   $('#scrim').addEventListener('click', closeSheet);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheetEl.hidden) closeSheet(); });
   $('#taskName').addEventListener('input', readDraft);
@@ -1343,15 +1709,15 @@ select option { color: #15301F; }
       state.tasks.push({ id: popId, name: name, cat: d.cat, focus: false, imm: false, rec: d.rec });
     }
     save(); closeSheet(); render(popId); sfx('add');
-    if (!sheet.id && view === 'focus') toast('planted in ' + (catById(d.cat) || {}).name + '. find it in category.');
+    if (!sheet.id && view === 'focus') toast('planted in ' + (catById(d.cat) || {}).name + '. find it in the category view.');
   });
   $('#doneBtn').addEventListener('click', function () { if (sheet.id) completeTask(sheet.id); });
   $('#delBtn').addEventListener('click', function () {
     if (!sheet.id) return;
     if (sheet.draft.rec) { nudge($('#delHint')); toast('recurring tasks stay until recurring is switched off.'); return; }
     var b = $('#delBtn');
-    if (!sheet.armed) { b.classList.add('armed'); b.textContent = 'tap again to remove'; sheet.armed = setTimeout(disarm, 3200); return; }
-    var rid = sheet.id; closeSheet(); harvest(rid);
+    if (!sheet.armed) { b.classList.add('armed'); b.textContent = 'tap again to pull up'; sheet.armed = setTimeout(disarm, 3200); return; }
+    var rid = sheet.id; closeSheet(); harvest(rid, 'pulled up');
   });
   $('#catAdd').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1385,8 +1751,8 @@ select option { color: #15301F; }
     vv.addEventListener('resize', lift); vv.addEventListener('scroll', lift);
   }
 
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) paintHello(); });
-  paintHello(); render(); fadeIn(); connect(); loadMusic();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { paintHello(); render(); } });
+  ensurePip(); bootPip(); paintHello(); render(); fadeIn(); connect(); loadMusic(); scheduleMidnight();
 })();
 </script>
 
