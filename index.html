@@ -167,6 +167,8 @@ body[data-mode="category"].saying .pipline { display: block; }
 .bud.pop { animation: budpop .7s cubic-bezier(.34, 1.7, .5, 1); }
 .plant-svg .eyes { animation: blink 5.5s infinite; transform-box: fill-box; transform-origin: center; }
 .plant-svg .eyes-z, .plant-svg .zz { display: none; }
+.plant-svg.sleeping .eyes { display: none; }
+.plant-svg.sleeping .eyes-z, .plant-svg.sleeping .zz { display: inline; }
 .plant.asleep .plant-svg .eyes { display: none; }
 .plant.asleep .plant-svg .eyes-z, .plant.asleep .plant-svg .zz { display: inline; }
 .plant-svg .mouth-b { opacity: 0; transition: opacity .2s; }
@@ -194,6 +196,17 @@ body[data-mode="category"].saying .pipline { display: block; }
 @keyframes sweat { 0% { opacity: 0; transform: translateY(-2px); } 25% { opacity: .9; } 100% { opacity: 0; transform: translateY(9px); } }
 @keyframes perk { 0% { transform: scale(1.05, .84); } 45% { transform: scale(.96, 1.09); } 70% { transform: scale(1.02, .98); } 100% { transform: none; } }
 @keyframes drip { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(125px); } }
+/* the opening scene */
+#scene { position: fixed; inset: 0; z-index: 1000; background: #CFE6E3; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#scene.out { opacity: 0; pointer-events: none; transition: opacity .9s ease-in-out; }
+#scene.skip { opacity: 0; pointer-events: none; transition: opacity .4s ease-out; }
+#scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; stroke: none; fill: none; }
+.sc-cap { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 48px); bottom: calc(env(safe-area-inset-bottom, 0px) + 16%); text-align: center; padding: 16px 30px 14px; border-radius: 26px; background: var(--glass); box-shadow: inset 0 1px 0 var(--edge-hi), var(--lift); font-family: var(--serif); font-style: italic; font-size: 26px; line-height: 1.25; color: var(--ink); text-wrap: balance; transition: opacity .6s; }
+.sc-cap small { display: block; margin-top: 10px; font-family: var(--body); font-style: normal; font-size: 13px; letter-spacing: .08em; color: var(--ink-2); animation: nudgeHint 2.4s ease-in-out infinite; }
+.sc-cap.hide { opacity: 0; pointer-events: none; }
+.sc-skip { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 16px; height: 32px; padding: 0 14px; border-radius: 16px; background: var(--glass); box-shadow: inset 0 1px 0 var(--edge-hi); color: var(--ink); font-size: 13px; letter-spacing: .06em; opacity: 0; transition: opacity .6s; }
+.sc-skip.show { opacity: 1; }
+.sc-desc { position: absolute; left: -9999px; }
 @keyframes lineIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 @keyframes budpop { 0% { transform: scale(.3); } 100% { transform: scale(1); } }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
@@ -492,7 +505,7 @@ select option { color: #15301F; }
       <div class="lab">categories</div>
       <button type="button" class="row-btn" id="setCats"><span><div class="t">rename and organize</div><div class="h">names, icons, add or remove</div></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="lab">pip</div>
-      <button type="button" class="row-btn" id="setHello"><span><div class="t">replay pip's hello</div><div class="h">see the first-run welcome again</div></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="row-btn" id="setHello"><span><div class="t">replay pip's hello</div><div class="h">watch the opening scene and say hello again</div></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="lab">sound</div>
       <div class="switch-row"><div><div class="sw-title">music</div><div class="sw-hint">your own song, looped while tend is open</div></div><button type="button" class="switch" id="swMusic" role="switch" aria-checked="true" aria-label="music"><i></i></button></div>
       <div class="music-card"><div class="mname" id="musicName">no file chosen</div><button type="button" class="chip-btn quiet" id="musicClear" hidden>remove</button><button type="button" class="chip-btn" id="musicPick">choose mp3</button></div>
@@ -607,7 +620,7 @@ select option { color: #15301F; }
   }
   function plantSvg(n, prev, o) {
     o = o || {};
-    var s = '<svg class="plant-svg" viewBox="0 0 188 212" aria-hidden="true">', leaves = '', stem, i, tipX = 94, tipY = 124, clay = o.pot === 'clay', pf = clay ? 'url(#gC)' : 'url(#gP)', dry = o.dry | 0, droop = [0, 12, 27, 42][dry], shrink = 1 - .06 * dry;
+    var s = o.nest ? '<g class="plant-svg' + (o.sleep ? ' sleeping' : '') + '" transform="translate(' + o.nest.x + ' ' + o.nest.y + ') scale(' + o.nest.k + ')">' : '<svg class="plant-svg' + (o.sleep ? ' sleeping' : '') + '" viewBox="0 0 188 212" aria-hidden="true">', leaves = '', stem, i, tipX = 94, tipY = 124, clay = o.pot === 'clay', pf = clay ? 'url(#gC)' : 'url(#gP)', dry = o.dry | 0, droop = [0, 12, 27, 42][dry], shrink = 1 - .06 * dry;
     if (o.rainbow) {
       var cols = ['#F28B82', '#F6B26B', '#F9E07A', '#9AD7A0', '#8BC3F0', '#A99BE3', '#D6A5E8'], r;
       s += '<g class="rainbow">';
@@ -624,7 +637,7 @@ select option { color: #15301F; }
       (dry >= 2 ? '<path d="M70,143.2l5,1.6M80,144.4l-2.4-1.9M96,145l3-2M108,144.2l-3.6-1.6M118,143l-4,1.4M88,142.3l1.8,1.6" stroke="rgba(60,42,28,.55)" stroke-width="1" stroke-linecap="round" fill="none"/>' : '');
     if (n < 1) {
       stem = 'M94,145 Q94,135 94,127';
-      leaves += leafSvg(94, 128, -56 - droop, 25 * shrink, 0, false, dry) + leafSvg(94, 128, 56 + droop, 25 * shrink, 1, false, dry);
+      leaves += leafSvg(94, 128, -56 - droop, 25 * shrink, 0, !!o.sprout, dry) + leafSvg(94, 128, 56 + droop, 25 * shrink, 1, !!o.sprout, dry);
       tipX = 94; tipY = 118;
     } else {
       var small = n <= 4, step = small ? 19 : (n > 6 ? 12.4 : 15.2);
@@ -639,7 +652,8 @@ select option { color: #15301F; }
         if (top) { tipX = px(i) + LL * Math.sin(ang * Math.PI / 180); tipY = py(i) - LL * Math.cos(ang * Math.PI / 180); }
       }
     }
-    s += '<path class="stem" d="' + stem + '"/>' + leaves;
+    if (o.bare) { stem = ''; leaves = ''; }
+    s += (o.bare ? '' : '<path class="stem" d="' + stem + '"/>') + leaves;
     if (clay) s += '';
     if (o.lady) s += '<g class="lady"><g transform="translate(118 138.6)"><ellipse rx="4.6" ry="3.8" fill="#D94B3F"/><path d="M0,-3.8V3.8" stroke="#2B1B18" stroke-width=".8"/><circle cx="-1.9" cy="-.6" r=".9" fill="#2B1B18"/><circle cx="1.9" cy="1" r=".9" fill="#2B1B18"/><circle cx="-1.6" cy="1.9" r=".7" fill="#2B1B18"/><circle cx="1.9" cy="-1.5" r=".7" fill="#2B1B18"/><circle cx="-5.2" cy="0" r="2" fill="#2B1B18"/></g></g>';
     if (o.flower) s += flowerSvg(tipX, tipY - 3, o.flower === 'gold' ? 1.5 : 1, o.flower, o.pop);
@@ -652,7 +666,7 @@ select option { color: #15301F; }
         '<path class="mouth-s" d="M90,177.2q4,3.4 8,0" fill="none" stroke="#2B3A30" stroke-width="1.6" stroke-linecap="round"/><path class="mouth-b" d="M86.5,177.6q7.5,7.4 15,0" fill="none" stroke="#2B3A30" stroke-width="1.8" stroke-linecap="round"/>') + '</g>' +
       '<text class="zz" x="124" y="136">z</text><text class="zz z2" x="132" y="124">z</text>';
     if (o.bee) s += '<g class="bee"><g transform="translate(152 66)"><ellipse rx="6" ry="4.4" fill="#F4C430"/><path d="M-1.8,-4.1V4.1M1.7,-4V4" stroke="#3B2A1A" stroke-width="1.6"/><ellipse class="wing" cx="-1" cy="-4.8" rx="3.6" ry="2.4" fill="rgba(255,255,255,.8)"/><ellipse class="wing" cx="2.4" cy="-4.4" rx="3" ry="2" fill="rgba(255,255,255,.7)"/><circle cx="-6.6" cy="0" r="2.2" fill="#3B2A1A"/></g></g>';
-    return s + '</svg>';
+    return s + (o.nest ? '</g>' : '</svg>');
   }
   function iconSvg(k) { return '<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[k] || ICONS.tag) + '</svg>'; }
 
@@ -664,7 +678,7 @@ select option { color: #15301F; }
     keys.forEach(function (k) { days[k] = Math.max(0, Math.min(99, d.days[k] | 0)); });
     var seen = {}, bl = (Array.isArray(d.bloomed) ? d.bloomed : []).filter(function (k) { if (!DKEY.test(k) || seen[k]) return false; seen[k] = 1; return true; }).sort();
     var ok = function (k) { return DKEY.test(k) ? k : ''; };
-    return { born: ok(d.born), open: ok(d.open), days: days, bloomed: bl, met: !!d.met, intro: !!d.intro, seen: Math.max(0, d.seen | 0), rev: Math.max(0, Math.min(999, d.rev | 0)), drymax: Math.max(0, Math.min(999, d.drymax | 0)) };
+    return { born: ok(d.born), open: ok(d.open), days: days, bloomed: bl, met: !!d.met, intro: !!d.intro, seen: Math.max(0, d.seen | 0), scene: !!d.scene, rev: Math.max(0, Math.min(999, d.rev | 0)), drymax: Math.max(0, Math.min(999, d.drymax | 0)) };
   }
   function seed() {
     var names = ['home', 'family', 'health'], ks = { home: 0, family: 2, health: 4 };
@@ -897,10 +911,10 @@ select option { color: #15301F; }
     { at: 7, title: 'a bigger pot', text: ["my roots were getting cramped. i didn't want to say anything, but this morning there was a new pot, warm and clay-colored and roomy.", "it turns out when you keep growing, the world makes room. i'm choosing to believe that."] },
     { at: 14, title: 'the bee', text: ["there's a bee now. dot calls him mr. bumble. he hums while i bloom, and honestly it's the nicest sound i know.", 'he asked me the secret to my flowers. i said: a small list, and a friend who finishes it.'] },
     { at: 21, title: 'after the storm', text: ["it stormed last night. i wasn't scared. i thought about everything you've finished, and how each one was a little drop of rain that got me here.", "this morning there's a rainbow behind me. i don't want to make it weird, but i think it's yours."] },
-    { at: 30, title: 'a garden of our own', text: ["thirty days of blooms. i've been thinking about where i came from. i was a seed in a drawer, and then you showed up with a list.", "i can't say thank you properly, so i grew a golden flower on my head. it's for you. the story keeps going. i have so much left to tell you."] },
+    { at: 30, title: 'a garden of our own', text: ["thirty days of blooms. i've been thinking about where i came from. i was a seed on the wind, and then you showed up with a list.", "i can't say thank you properly, so i grew a golden flower on my head. it's for you. the story keeps going. i have so much left to tell you."] },
     { at: 45, title: 'the quiet season', text: ['things got quiet in the garden this week. dot was napping, mr. bumble was off visiting his cousins, and i just sat and listened to the light.', 'i used to think growing meant always doing. it turns out roots grow in the quiet too. thank you for the quiet days. they count.'] },
     { at: 60, title: 'a letter to the seeds', text: ["my golden flower went to seed this week, and i didn't know what to do with them. there were so many!", "i gave a few to dot (she's planting them along my rim, very seriously), a few to mr. bumble, and i kept one in my pocket. (i don't have a pocket. i'm keeping it anyway.)", 'someday there will be another small pot somewhere, with another small plant who gets a friend and a little list. i hope they are as lucky as me.'] },
-    { at: 100, title: 'the hundredth bloom', text: ["one hundred days of blooms. i had to sit down. (i'm a plant. i'm always sitting. but metaphorically.)", 'when i woke up in that small pot, i thought the whole world was a drawer and a window. now there is you, and dot, and mr. bumble, and a rainbow that still turns up on stormy days.', "i don't have the words for this, so here is a promise instead: i'll keep growing for as long as you keep tending. the story isn't over. it just keeps getting softer, and brighter, and more ours."] }
+    { at: 100, title: 'the hundredth bloom', text: ["one hundred days of blooms. i had to sit down. (i'm a plant. i'm always sitting. but metaphorically.)", 'when i woke up in that small pot, i thought the whole world was wind and a windowsill. now there is you, and dot, and mr. bumble, and a rainbow that still turns up on stormy days.', "i don't have the words for this, so here is a promise instead: i'll keep growing for as long as you keep tending. the story isn't over. it just keeps getting softer, and brighter, and more ours."] }
   ];
   var LINES = {
     night: ["shh… i'm half asleep. the garden will keep until morning.", "zzz… oh! sorry. i was dreaming about rain. go rest, okay?", "it's so late. even the moon is yawning.", "the stars are out. i'm counting them and losing track.", "everything can wait until morning. i promise it will still be there.", "i'm tucked in. you should be too.", "dreaming of sunshine. don't mind me.", "the garden is quiet at this hour. i like it."],
@@ -930,7 +944,7 @@ select option { color: #15301F; }
     autumn: ["the light's gone golden. i feel like a painting.", "i hear other plants are dropping their leaves. i'm staying put, thanks.", "everything smells like rain and cinnamon.", "cozy season. soft light, small lists."],
     ny: ["happy new year! my resolution is more sunlight.", "a brand new year. i feel like a fresh seed.", "new year, same pip, slightly taller."],
     nye: ["last day of the year. we planted a lot, you and i.", "the year is almost done. thank you for tending to me.", "tonight is a good night to look back at what we grew."],
-    anniv: ["it's been a whole year since i woke up in this pot. thank you for every drop.", "happy birthday to me! one whole year since the drawer. you were there for all of it."]
+    anniv: ["it's been a whole year since i woke up in this pot. thank you for every drop.", "happy birthday to me! one whole year since the wind brought me here. you were there for all of it."]
   };
   var POKES = ["hehe. hi!", "that tickles!", "boop.", "okay okay, i'm awake.", "are we playing? i love playing.", "…i like it here. (it's the sunlight talking.)", "wheee!", "i felt that in my roots.", "do it again. (no, wait. do it again.)", "you have very warm hands. noted.", "i'm not ticklish. i'm just a little giggly.", "hello, friend!"];
   var DRY_AT = 7;
@@ -946,7 +960,7 @@ select option { color: #15301F; }
   var INTRO = [
     { t: 'shh… someone is sleeping.' },
     { t: "oh! hello. i'm pip.", b: 'hi, pip' },
-    { t: "i don't remember how i got here. one minute i was a seed in a drawer, and the next… sunshine.", b: 'go on' },
+    { t: "i don't remember much. i was a seed, and then there was wind, and then a window, and then… sunshine.", b: 'go on' },
     { t: "i think i'm meant to grow. i hear that's easier with a friend and a little list.", b: 'i can help' },
     { t: "what's one thing you'd like to get done today? i'll keep an eye on it.", input: true }
   ];
@@ -1202,6 +1216,292 @@ select option { color: #15301F; }
   function scheduleMidnight() {
     var n = new Date(), ms = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 3) - n;
     setTimeout(function () { lineCache.key = ''; render(); scheduleMidnight(); }, ms);
+  }
+
+
+  /* ---------- the opening scene: a seed on the wind finds its pot ---------- */
+  var SC = { on: false, el: null, svg: null, W: 0, H: 0, t: 0, last: 0, raf: 0, ev: 0, playing: false, stage: 'card', reduced: false, step: 0, wind: null, sprouted: null, fin: null, layers: [], P: null, swapped: 0 };
+  var SCENE_POT = { x: 1146, y: 388, w: 76 };
+  var SCENE_SEED = [[.2, -50, 300], [1.5, 140, 258], [2.8, 320, 332], [4.1, 540, 268], [5.4, 770, 340], [6.6, 950, 288], [7.6, 1070, 326], [8.5, 1140, 368], [9.4, 1180, 408], [10.1, 1184, 430]];
+  var SCENE_END = 12.7, SCENE_LAND = 10.1, SCENE_SPROUT = 10.9;
+  var STILLS = [{ t: 1.9, c: 'a seed, carried by the wind…' }, { t: 8.7, c: '…toward a small, sunny window…' }, { t: 12.2, c: '…and a very small home.' }];
+  function r4(v) { return Math.round(v * 10000) / 10000; }
+  function n2(v) { return Math.round(v * 100) / 100; }
+  function sRand(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function smooth(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+  function ridge(r, x0, x1, step, y, amp) {
+    var pts = [], x, k = 0;
+    for (x = x0; x <= x1; x += step, k++) pts.push([x, n2(y + Math.sin(k * 1.3 + r() * 2) * amp * .6 + (r() - .5) * amp)]);
+    return pts;
+  }
+  function hills(pts, base) {
+    var d = 'M' + pts[0][0] + ',' + base + 'L' + pts[0][0] + ',' + pts[0][1], i, a, b, c, e;
+    for (i = 0; i < pts.length - 1; i++) {
+      a = pts[Math.max(0, i - 1)]; b = pts[i]; c = pts[i + 1]; e = pts[Math.min(pts.length - 1, i + 2)];
+      d += 'C' + n2(b[0] + (c[0] - a[0]) / 6) + ',' + n2(b[1] + (c[1] - a[1]) / 6) + ' ' + n2(c[0] - (e[0] - b[0]) / 6) + ',' + n2(c[1] - (e[1] - b[1]) / 6) + ' ' + c[0] + ',' + c[1];
+    }
+    return d + 'L' + pts[pts.length - 1][0] + ',' + base + 'Z';
+  }
+  function scenePal() {
+    var dark = false;
+    try { var cs = getComputedStyle(document.documentElement).colorScheme || ''; dark = cs.indexOf('dark') >= 0 && cs.indexOf('light') < 0; } catch (e) {}
+    return dark ? {
+      dark: 1, bg: '#0E2A3A', skyTop: '#0E2A3A', skyMid: '#2D5A62', skyLow: '#E2A072', sun: '#FFE0A8', glowC: '#FFB877', glowO: .6, cloud: 'rgba(255,200,160,.2)', far: '#35625F', farTree: '#2A5254', mid: '#2A4F46', midTree: '#21433B', near: '#22403A', ground: '#1D3932', groundLow: '#15291F',
+      wall: '#BBAC98', wallShade: '#9C8D79', roof: '#8E5A44', roofShade: '#6F4533', frame: '#E7DCCB', glass: '#D9A978', glow: 'rgba(255,255,255,0)', shutter: '#4F7A68', shutterD: '#42675A', sill: '#A99B86', ivy: '#3F7A55', ivy2: '#5B9A6C', grass: '#2F6A4B', grass2: '#4C8B63', fence: '#C9BBA6', bird: '#0F2530', f1: '#E9A5B8', f2: '#E8D07A', pap: '#FFFFFF', papS: 'rgba(255,255,255,0)', dust: '#B7A78F', fg: '#10261F'
+    } : {
+      dark: 0, bg: '#CFE6E3', skyTop: '#BFE4E2', skyMid: '#F4E8CF', skyLow: '#F8CBA6', sun: '#FFF0C9', glowC: '#FFD9A0', glowO: .8, cloud: 'rgba(255,255,255,.72)', far: '#BFDCCD', farTree: '#A9CDBB', mid: '#A3CFAF', midTree: '#8DC09C', near: '#85BD95', ground: '#74AE84', groundLow: '#5E9871',
+      wall: '#F2E6D3', wallShade: '#E2D1B8', roof: '#C98B68', roofShade: '#A9704F', frame: '#FBF6EC', glass: '#CFE6E8', glow: 'rgba(255,255,255,.0)', shutter: '#7FA68B', shutterD: '#6B927A', sill: '#DCCFB9', ivy: '#5E9A6C', ivy2: '#7DB487', grass: '#5C9A6E', grass2: '#7DB487', fence: '#F1E6D3', bird: '#6F8F86', f1: '#F6A9BC', f2: '#F9E07A', pap: '#FFFFFF', papS: 'rgba(95,130,120,.55)', dust: '#EADFCB', fg: '#4E8A62'
+    };
+  }
+  function nestedPlant(P, bare) { return plantSvg(0, 0, { sleep: true, sprout: !bare, bare: bare, nest: { x: SCENE_POT.x, y: SCENE_POT.y, k: r4(SCENE_POT.w / 188) } }); }
+  function sceneMarkup(P) {
+    var r = sRand(11), i, k, x, y, s = '';
+    s += '<defs><linearGradient id="scSky" gradientUnits="userSpaceOnUse" x1="0" y1="-220" x2="0" y2="520"><stop offset="0" stop-color="' + P.skyTop + '"/><stop offset=".55" stop-color="' + P.skyMid + '"/><stop offset="1" stop-color="' + P.skyLow + '"/></linearGradient>' +
+      '<radialGradient id="scGlow"><stop offset="0" stop-color="' + P.glowC + '" stop-opacity="' + P.glowO + '"/><stop offset="1" stop-color="' + P.glowC + '" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="scGround" gradientUnits="userSpaceOnUse" x1="0" y1="540" x2="0" y2="900"><stop offset="0" stop-color="' + P.ground + '"/><stop offset="1" stop-color="' + P.groundLow + '"/></linearGradient>' +
+      '<linearGradient id="scEave" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>';
+    // sky
+    s += '<g id="scL_sky"><rect x="-1400" y="-900" width="6000" height="2300" fill="url(#scSky)"/><circle cx="300" cy="436" r="200" fill="url(#scGlow)"/><circle cx="300" cy="440" r="32" fill="' + P.sun + '"/><g id="scClouds">';
+    [[40, 120, 1], [330, 190, .8], [610, 100, 1.1], [880, 230, .9], [-250, 250, 1]].forEach(function (c) {
+      s += '<g transform="translate(' + c[0] + ' ' + c[1] + ') scale(' + c[2] + ')" fill="' + P.cloud + '"><ellipse cx="0" cy="0" rx="74" ry="12"/><ellipse cx="-22" cy="-9" rx="34" ry="13"/><ellipse cx="22" cy="-6" rx="28" ry="11"/></g>';
+    });
+    s += '</g></g>';
+    // far hills with tiny trees
+    var fr = ridge(r, -500, 2400, 130, 452, 34);
+    s += '<g id="scL_far"><path d="' + hills(fr, 900) + '" fill="' + P.far + '"/>';
+    for (i = 1; i < fr.length - 1; i += 2) s += '<g transform="translate(' + fr[i][0] + ' ' + (fr[i][1] + 3) + ')"><rect x="-1" y="-6" width="2" height="8" fill="' + P.farTree + '"/><ellipse cx="0" cy="-12" rx="6" ry="9" fill="' + P.farTree + '"/></g>';
+    s += '</g>';
+    // mid hills, round trees, birds
+    var mr = ridge(r, -500, 2400, 150, 488, 26);
+    s += '<g id="scL_mid"><path d="' + hills(mr, 900) + '" fill="' + P.mid + '"/>';
+    [[3, 1.0], [7, 1.25], [11, .9], [14, 1.1]].forEach(function (t) {
+      var q = mr[t[0]]; if (!q) return;
+      s += '<g transform="translate(' + q[0] + ' ' + (q[1] + 6) + ') scale(' + t[1] + ')"><rect x="-2.5" y="-14" width="5" height="18" fill="' + P.midTree + '"/><circle cx="0" cy="-30" r="20" fill="' + P.midTree + '"/><circle cx="-9" cy="-22" r="13" fill="' + P.midTree + '"/><circle cx="10" cy="-23" r="12" fill="' + P.midTree + '"/></g>';
+    });
+    for (i = 0; i < 3; i++) s += '<path id="scBird' + i + '" d="M-6,0Q-3,-4.5 0,0Q3,-4.5 6,0" fill="none" stroke="' + P.bird + '" stroke-width="1.4" stroke-linecap="round"/>';
+    s += '</g>';
+    // near hills with a picket fence
+    var nr = ridge(r, -500, 2400, 170, 526, 16);
+    s += '<g id="scL_near"><path d="' + hills(nr, 900) + '" fill="' + P.near + '"/>';
+    for (x = 120; x <= 560; x += 24) s += '<path d="M' + x + ',552V516l3.5,-5 3.5,5V552Z" fill="' + P.fence + '"/>';
+    s += '<rect x="116" y="523" width="452" height="3.2" fill="' + P.fence + '"/><rect x="116" y="537" width="452" height="3.2" fill="' + P.fence + '"/></g>';
+    // world: ground, cottage, window, ivy, pot, meadow
+    s += '<g id="scL_world"><path d="' + hills(ridge(r, -1200, 3000, 200, 552, 7), 1400) + '" fill="url(#scGround)"/>';
+    s += '<path d="' + hills(ridge(r, -1200, 3000, 260, 604, 12), 1400) + '" fill="#fff" opacity=".07"/><path d="' + hills(ridge(r, -1200, 3000, 300, 740, 16), 1400) + '" fill="#000" opacity=".06"/>';
+    s += '<rect x="1010" y="104" width="760" height="580" fill="' + P.wall + '"/>';
+    for (y = 160; y < 650; y += 26) s += '<rect x="1010" y="' + y + '" width="760" height="2" fill="' + P.wallShade + '" opacity=".45"/>';
+    s += '<rect x="1010" y="104" width="760" height="70" fill="url(#scEave)"/><path d="M990,148L1790,148L1790,96L1030,96Z" fill="' + P.roof + '"/><rect x="990" y="144" width="800" height="7" fill="' + P.roofShade + '"/>';
+    s += '<rect x="1010" y="640" width="760" height="44" fill="' + P.wallShade + '"/>';
+    // window
+    s += '<rect x="1000" y="240" width="58" height="222" rx="3" fill="' + P.shutter + '"/><rect x="1310" y="240" width="58" height="222" rx="3" fill="' + P.shutter + '"/>';
+    for (y = 252; y < 456; y += 13) s += '<rect x="1008" y="' + y + '" width="42" height="5" rx="2" fill="' + P.shutterD + '"/><rect x="1318" y="' + y + '" width="42" height="5" rx="2" fill="' + P.shutterD + '"/>';
+    s += '<rect x="1064" y="232" width="240" height="240" rx="7" fill="' + P.frame + '"/><rect x="1078" y="246" width="212" height="212" rx="2" fill="' + P.glass + '"/><rect x="1078" y="246" width="212" height="212" rx="2" fill="' + P.glow + '"/>' +
+      '<path d="M1078,246L1170,246L1078,360Z" fill="#fff" opacity=".18"/><path d="M1290,330L1290,458L1196,458Z" fill="#fff" opacity=".1"/>' +
+      '<rect x="1182" y="246" width="4" height="212" fill="' + P.frame + '"/><rect x="1078" y="316" width="212" height="4" fill="' + P.frame + '"/><rect x="1078" y="386" width="212" height="4" fill="' + P.frame + '"/>';
+    s += '<rect x="1046" y="470" width="276" height="17" rx="5" fill="' + P.sill + '"/><rect x="1056" y="487" width="256" height="6" fill="#000" opacity=".1"/>';
+    // ivy
+    function vine(x0, y0, x1, y1, n) {
+      var o = '<path d="M' + x0 + ',' + y0 + 'Q' + (x0 + 26) + ',' + ((y0 + y1) / 2) + ' ' + x1 + ',' + y1 + '" fill="none" stroke="' + P.ivy + '" stroke-width="2.4" stroke-linecap="round"/>', j, t, vx, vy;
+      for (j = 0; j < n; j++) {
+        t = (j + .5) / n; vx = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * (x0 + 26) + t * t * x1; vy = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * ((y0 + y1) / 2) + t * t * y1;
+        o += '<ellipse cx="' + n2(vx + (j % 2 ? 7 : -7)) + '" cy="' + n2(vy) + '" rx="8" ry="4.6" transform="rotate(' + Math.round(r() * 80 - 40 + (j % 2 ? 20 : 160)) + ' ' + n2(vx + (j % 2 ? 7 : -7)) + ' ' + n2(vy) + ')" fill="' + (j % 3 ? P.ivy2 : P.ivy) + '"/>';
+      }
+      return o;
+    }
+    s += vine(1398, 150, 1388, 560, 26) + vine(1030, 152, 1052, 230, 8) + vine(1500, 150, 1490, 400, 14);
+    s += '<g id="scHost">' + nestedPlant(P, true) + '</g>';
+    // meadow in front: grass tufts, flowers
+    for (i = 0; i < 90; i++) {
+      x = -300 + r() * 2200; y = 568 + r() * 270; k = 6 + r() * 9; if (x > 990 && x < 1790 && y < 706) y = 706 + r() * 130;
+      s += '<path d="M' + n2(x) + ',' + n2(y) + 'q-' + n2(k * .3) + ',-' + n2(k) + ' -' + n2(k * .7) + ',-' + n2(k * 1.5) + 'M' + n2(x) + ',' + n2(y) + 'q' + n2(k * .1) + ',-' + n2(k * 1.1) + ' ' + n2(k * .1) + ',-' + n2(k * 1.8) + 'M' + n2(x) + ',' + n2(y) + 'q' + n2(k * .35) + ',-' + n2(k) + ' ' + n2(k * .8) + ',-' + n2(k * 1.4) + '" fill="none" stroke="' + (i % 2 ? P.grass : P.grass2) + '" stroke-width="1.6" stroke-linecap="round"/>';
+    }
+    for (i = 0; i < 70; i++) {
+      x = -300 + r() * 2200; y = 585 + r() * 250; if (x > 990 && x < 1790 && y < 706) y = 706 + r() * 130;
+      s += '<circle cx="' + n2(x) + '" cy="' + n2(y) + '" r="' + n2(1.6 + r() * 1.6) + '" fill="' + (i % 3 === 0 ? '#fff' : i % 3 === 1 ? P.f1 : P.f2) + '"/>';
+    }
+    // wind streaks, dust, seed, sparkles
+    for (i = 0; i < 7; i++) s += '<path id="scWind' + i + '" d="M0,0C26,-16 56,14 92,-4S150,-22 188,-8c16,-6 22,-20 8,-24" pathLength="100" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity="0"/>';
+    for (i = 0; i < 7; i++) s += '<circle id="scDust' + i + '" r="3" fill="' + P.dust + '" opacity="0"/>';
+    s += '<g id="scSeed"><g id="scSeedA"><g id="scPap">';
+    for (i = 0; i < 13; i++) {
+      var a = (-78 + i * 13) * Math.PI / 180, ex = n2(Math.sin(a) * 12.5), ey = n2(-7 - Math.cos(a) * 11.5);
+      s += '<path d="M0,-7L' + ex + ',' + ey + '" stroke="' + P.papS + '" stroke-width="1.7" stroke-linecap="round"/><path d="M0,-7L' + ex + ',' + ey + '" stroke="' + P.pap + '" stroke-width=".8" stroke-linecap="round"/><circle cx="' + ex + '" cy="' + ey + '" r="1" fill="' + P.pap + '"/>';
+    }
+    s += '</g><path d="M0,-7V1" stroke="' + P.pap + '" stroke-width="1"/><path d="M0,.6C2.6,2.4 2.8,6.8 0,10.8C-2.8,6.8 -2.6,2.4 0,.6Z" fill="#9A6B43"/><path d="M-.7,2.4C0,5 0,7 -.4,8.8" stroke="#CFA070" stroke-width=".8" fill="none" stroke-linecap="round"/></g></g>';
+    for (i = 0; i < 6; i++) s += '<path id="scSpark' + i + '" d="M0,-6L1.7,-1.7L6,0L1.7,1.7L0,6L-1.7,1.7L-6,0L-1.7,-1.7Z" fill="#FFF3C4" opacity="0"/>';
+    s += '</g>';
+    // foreground: blades and drifting motes
+    s += '<g id="scL_fg">';
+    for (x = -300; x < 2000; x += 46 + r() * 30) {
+      k = 70 + r() * 90;
+      s += '<path d="M' + n2(x) + ',1000C' + n2(x + 4) + ',' + n2(920 - k * .4) + ' ' + n2(x + 10 + r() * 14) + ',' + n2(880 - k) + ' ' + n2(x + 22 + r() * 30) + ',' + n2(846 - k * 1.1) + 'C' + n2(x + 20) + ',' + n2(900 - k * .5) + ' ' + n2(x + 22) + ',950 ' + n2(x + 26) + ',1000Z" fill="' + P.fg + '" opacity=".92"/>';
+    }
+    for (i = 0; i < 22; i++) s += '<circle id="scMote' + i + '" cx="' + n2(-200 + r() * 2000) + '" cy="' + n2(220 + r() * 520) + '" r="' + n2(1 + r() * 1.7) + '" fill="#fff" opacity=".5"/>';
+    s += '</g>';
+    return s;
+  }
+  function seedAt(t) {
+    var K = SCENE_SEED, n = K.length, tt = Math.max(K[0][0], Math.min(K[n - 1][0], t)), i = 0, a, b, h, u, m0x, m0y, m1x, m1y, ax, ay;
+    while (i < n - 2 && tt > K[i + 1][0]) i++;
+    a = K[i]; b = K[i + 1]; h = b[0] - a[0]; u = (tt - a[0]) / h;
+    function tan(j, c) { var lo = K[Math.max(0, j - 1)], hi = K[Math.min(n - 1, j + 1)], dt = hi[0] - lo[0]; return dt ? (hi[c] - lo[c]) / dt : 0; }
+    m0x = tan(i, 1); m0y = tan(i, 2); m1x = tan(i + 1, 1); m1y = tan(i + 1, 2); if (i + 1 === n - 1) { m1x = 0; m1y = 0; }
+    var u2 = u * u, u3 = u2 * u, h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = -2 * u3 + 3 * u2, h11 = u3 - u2;
+    ax = h00 * a[1] + h10 * h * m0x + h01 * b[1] + h11 * h * m1x; ay = h00 * a[2] + h10 * h * m0y + h01 * b[2] + h11 * h * m1y;
+    var wob = 1 - smooth(8.4, SCENE_LAND, t);
+    return { x: ax + Math.sin(t * 2.2) * 8 * wob, y: ay + Math.sin(t * 3.1 + 1) * 6 * wob, wob: wob };
+  }
+  var SC_WIND = [[.3, 0], [1.1, 1], [2.2, 2], [3.4, 3], [4.7, 4], [6.0, 5], [7.2, 6]];
+  function sceneLayout() {
+    var W = SC.W = SC.el.clientWidth || window.innerWidth, H = SC.H = SC.el.clientHeight || window.innerHeight;
+    SC.svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var a = $('#plantArt'), rc = a ? a.getBoundingClientRect() : null;
+    if (rc && rc.width > 20) {
+      var s1 = rc.width / SCENE_POT.w, ph = SCENE_POT.w * 212 / 188, pcx = SCENE_POT.x + SCENE_POT.w / 2, pcy = SCENE_POT.y + ph / 2;
+      SC.fin = { s: s1, x: pcx - (rc.left + rc.width / 2 - W / 2) / s1, y: pcy - (rc.top + rc.height / 2 - H / 2) / s1 };
+    } else SC.fin = { s: 2.3, x: 1184, y: 470 };
+  }
+  function sceneDraw(t, tw) {
+    var W = SC.W, H = SC.H, w = smooth(6.4, SCENE_LAND, t), sd = seedAt(t), lg = seedAt(Math.max(0, t - .8)), i, L, q, el;
+    var fxx = Math.max(W / 2, lg.x + W * .1), fyy = H / 2 + .35 * (lg.y - 330), F = SC.fin || { s: 2.3, x: fxx, y: fyy };
+    var cx = fxx + (F.x - fxx) * w, cy = fyy + (F.y - fyy) * w, s = Math.exp(w * Math.log(F.s));
+    for (i = 0; i < SC.layers.length; i++) {
+      L = SC.layers[i];
+      var sl = 1 + (s - 1) * L.z, lx = W / 2 + L.f * (cx - W / 2), ly = H / 2 + L.f * (cy - H / 2);
+      L.el.setAttribute('transform', 'translate(' + n2(W / 2 - lx * sl) + ' ' + n2(H / 2 - ly * sl) + ') scale(' + r4(sl) + ')');
+    }
+    // clouds, birds, motes
+    SC.q.clouds.setAttribute('transform', 'translate(' + n2((tw * 3) % 1400) + ' 0)');
+    for (i = 0; i < 3; i++) { el = SC.q.birds[i]; el.setAttribute('transform', 'translate(' + n2(250 + i * 95 + t * 20) + ' ' + n2(215 - i * 22 + Math.sin(t * 1.3 + i) * 6) + ') scale(1 ' + n2(.35 + .65 * Math.abs(Math.sin(t * 6 + i * 1.7))) + ')'); }
+    for (i = 0; i < SC.q.motes.length; i++) { el = SC.q.motes[i]; el.setAttribute('transform', 'translate(' + n2(Math.cos(tw * .5 + i) * 12) + ' ' + n2(Math.sin(tw * .7 + i * 1.3) * 16) + ')'); }
+    // wind streaks follow the seed's route
+    for (i = 0; i < SC_WIND.length; i++) {
+      el = SC.q.wind[i]; var T0 = SC_WIND[i][0], p = (t - T0) / 2, sp = seedAt(T0 + .9);
+      if (p < 0 || p > 1) { el.setAttribute('opacity', 0); continue; }
+      el.setAttribute('transform', 'translate(' + n2(sp.x - 130) + ' ' + n2(sp.y + 26 + (i % 3) * 18) + ') scale(' + (i % 2 ? 1 : 1.25) + ')');
+      el.setAttribute('stroke-dasharray', '34 100'); el.setAttribute('stroke-dashoffset', n2(34 - p * 134)); el.setAttribute('opacity', n2(Math.sin(Math.PI * p) * .6));
+    }
+    // the seed
+    var vx = (seedAt(t + .05).x - seedAt(t - .05).x) / .1, ang = Math.max(-22, Math.min(22, vx * .09)) * sd.wob + Math.sin(t * 2.6) * 7 * sd.wob;
+    var sink = smooth(SCENE_LAND + .3, SCENE_LAND + 1, t), fold = smooth(SCENE_LAND, SCENE_LAND + .4, t);
+    SC.q.seed.setAttribute('transform', 'translate(' + n2(sd.x) + ' ' + n2(sd.y + sink * 14) + ') rotate(' + n2(ang) + ') scale(1.5)');
+    SC.q.seed.setAttribute('opacity', n2(t < .1 ? 0 : 1 - smooth(SCENE_LAND + .6, SCENE_LAND + 1.1, t)));
+    var behind = t >= SCENE_LAND + .15;
+    if (behind !== !!SC.behind) { SC.behind = behind; SC.q.seed.parentNode.insertBefore(SC.q.seed, behind ? SC.q.host : SC.q.seedNext); }
+    SC.q.pap.setAttribute('transform', 'translate(0 -7) scale(1 ' + n2(1 - .72 * fold) + ') translate(0 7)');
+    // dust where it lands
+    var dq = (t - SCENE_LAND) / 1;
+    for (i = 0; i < SC.q.dust.length; i++) {
+      el = SC.q.dust[i];
+      if (dq < 0 || dq > 1) { el.setAttribute('opacity', 0); continue; }
+      var da = (i / SC.q.dust.length) * Math.PI * 2;
+      el.setAttribute('cx', n2(1184 + Math.cos(da) * dq * 24)); el.setAttribute('cy', n2(441 - Math.abs(Math.sin(da)) * dq * 11 - dq * 5)); el.setAttribute('r', n2(1.8 + dq * 3.4)); el.setAttribute('opacity', n2((1 - dq) * .6));
+    }
+    // the pot wakes with a sprout, then sparkles
+    var want = t >= SCENE_SPROUT;
+    if (SC.sprouted !== want) { SC.q.host.innerHTML = nestedPlant(SC.P, !want); SC.sprouted = want; }
+    var sp = [[.08, 34], [.92, 30], [.3, 20], [.74, 18], [-.08, 52], [1.08, 50]];
+    for (i = 0; i < SC.q.spark.length; i++) {
+      el = SC.q.spark[i]; var pp = (t - (SCENE_SPROUT + .25 + i * .13)) / .9;
+      if (pp < 0 || pp > 1) { el.setAttribute('opacity', 0); continue; }
+      var k = Math.sin(Math.PI * pp);
+      el.setAttribute('transform', 'translate(' + n2(SCENE_POT.x + SCENE_POT.w * sp[i][0]) + ' ' + n2(SCENE_POT.y + sp[i][1]) + ') rotate(' + n2(pp * 60) + ') scale(' + n2(.4 + k * .8) + ')'); el.setAttribute('opacity', n2(k));
+    }
+  }
+  function sceneEvents() {
+    function note(f, v) { if (!audio.on.fx) return; var c = ensureAudio(); if (!c) return; var t = c.currentTime + .02; tone(f, t, 1.3, { vel: v || .1 }); tone(f * 2.003, t, .5, { vel: (v || .1) * .22 }); }
+    var ev = [];
+    [[1.6, 659.25], [2.3, 783.99], [3, 880], [3.9, 783.99], [4.7, 659.25], [5.5, 587.33], [6.3, 659.25], [7.1, 783.99], [7.9, 880], [8.7, 1046.5], [9.4, 880]].forEach(function (n) { ev.push({ t: n[0], f: function () { note(n[1], .1); } }); });
+    ev.push({ t: 8.6, f: function () { windOff(1.8); } });
+    ev.push({ t: SCENE_LAND, f: function () { if (!audio.on.fx) return; var c = ensureAudio(); if (!c) return; var t = c.currentTime + .02; tone(150, t, .3, { vel: .16, to: 62, type: 'sine' }); tone(392, t, .7, { vel: .08 }); } });
+    [[SCENE_SPROUT, 1046.5], [SCENE_SPROUT + .15, 1318.5], [SCENE_SPROUT + .3, 1568], [SCENE_SPROUT + .5, 2093]].forEach(function (n) { ev.push({ t: n[0], f: function () { note(n[1], .09); } }); });
+    ev.push({ t: SCENE_SPROUT, f: function () { sfx('wake'); } });
+    return ev;
+  }
+  var SC_EV = [];
+  function windOn() {
+    if (!audio.on.fx) return; var c = ensureAudio(); if (!c) return;
+    try {
+      var n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), i;
+      for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      var src = c.createBufferSource(); src.buffer = b; src.loop = true;
+      var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = .8;
+      var lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = .32; lg.gain.value = 240; lfo.connect(lg); lg.connect(bp.frequency);
+      var g = c.createGain(); g.gain.value = 0; src.connect(bp); bp.connect(g); g.connect(audio.fxg);
+      var t = c.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + 1.4);
+      src.start(t); lfo.start(t); SC.wind = { g: g, src: src, lfo: lfo };
+    } catch (e) {}
+  }
+  function windOff(fade) {
+    var w = SC.wind; if (!w) return; SC.wind = null; fade = fade || .5;
+    try { var t = audio.ctx.currentTime; w.g.gain.cancelScheduledValues(t); w.g.gain.setValueAtTime(w.g.gain.value, t); w.g.gain.linearRampToValueAtTime(0, t + fade); w.src.stop(t + fade + .05); w.lfo.stop(t + fade + .05); } catch (e) {}
+  }
+  function maybeScene(force) {
+    if (SC.on) return;
+    if (!(introActive() && introStep === 0 && (force || !state.pip.scene))) return;
+    openScene();
+  }
+  function openScene() {
+    var P = SC.P = scenePal(), d = document.createElement('div');
+    SC.on = true; SC.playing = false; SC.stage = 'card'; SC.t = 0; SC.ev = 0; SC.step = 0; SC.sprouted = null;
+    SC.reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    d.id = 'scene'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', "pip's story"); d.style.background = P.bg;
+    d.innerHTML = '<svg id="scSvg" aria-hidden="true" preserveAspectRatio="none">' + sceneMarkup(P) + '</svg><p class="sc-desc">a small seed drifts on the wind over fields and hills, floats to a cottage window, and lands in a pot on the sill. it sprouts.</p><div class="sc-cap" id="scCap"></div><button type="button" class="sc-skip" id="scSkip">skip</button>';
+    document.body.appendChild(d);
+    SC.el = d; SC.svg = d.querySelector('#scSvg');
+    SC.layers = [['scL_sky', .04, .08], ['scL_far', .16, .25], ['scL_mid', .34, .45], ['scL_near', .62, .72], ['scL_world', 1, 1], ['scL_fg', 1.35, 1.15]].map(function (a) { return { el: d.querySelector('#' + a[0]), f: a[1], z: a[2] }; });
+    SC.q = { clouds: d.querySelector('#scClouds'), host: d.querySelector('#scHost'), seed: d.querySelector('#scSeed'), pap: d.querySelector('#scPap'), birds: [0, 1, 2].map(function (i) { return d.querySelector('#scBird' + i); }), wind: [0, 1, 2, 3, 4, 5, 6].map(function (i) { return d.querySelector('#scWind' + i); }), dust: [0, 1, 2, 3, 4, 5, 6].map(function (i) { return d.querySelector('#scDust' + i); }), spark: [0, 1, 2, 3, 4, 5].map(function (i) { return d.querySelector('#scSpark' + i); }), motes: [] };
+    SC.q.seedNext = SC.q.seed.nextSibling; SC.behind = false;
+    for (var i = 0; i < 22; i++) SC.q.motes.push(d.querySelector('#scMote' + i));
+    sceneLayout();
+    var cap = d.querySelector('#scCap');
+    if (SC.reduced) { cap.innerHTML = ''; SC.step = 0; SC.stage = 'still'; sceneStill(); }
+    else { cap.innerHTML = 'tap to begin<small>best with sound on</small>'; }
+    d.addEventListener('click', function (e) {
+      if (e.target.id === 'scSkip') return;
+      if (SC.stage === 'card') startScene();
+      else if (SC.stage === 'still') { if (++SC.step >= STILLS.length) endScene(false); else sceneStill(); }
+    });
+    d.querySelector('#scSkip').addEventListener('click', function (e) { e.stopPropagation(); endScene(true); });
+    window.addEventListener('resize', onSceneResize);
+    SC.last = performance.now(); SC.raf = requestAnimationFrame(sceneLoop);
+    if (SC.reduced) d.querySelector('#scSkip').classList.add('show');
+  }
+  function onSceneResize() { if (SC.on) { sceneLayout(); sceneDraw(SC.stage === 'still' ? STILLS[Math.min(SC.step, 2)].t : SC.t, performance.now() / 1000); } }
+  function sceneStill() {
+    var st = STILLS[SC.step], cap = SC.el.querySelector('#scCap');
+    SC.t = st.t; sceneLayout(); sceneDraw(st.t, 0);
+    cap.innerHTML = st.c + '<small>tap to continue</small>';
+  }
+  function startScene() {
+    SC.stage = 'play'; SC.playing = true; SC.t = 0; SC.ev = 0; SC_EV = sceneEvents();
+    var c = ensureAudio(); if (c && c.state !== 'running') { try { c.resume(); } catch (e) {} }
+    windOn();
+    SC.el.querySelector('#scCap').classList.add('hide');
+    setTimeout(function () { var b = SC.el && SC.el.querySelector('#scSkip'); if (b) b.classList.add('show'); }, 1200);
+    sceneLayout();
+  }
+  function sceneLoop(now) {
+    if (!SC.on) return;
+    var dt = Math.min(.1, (now - SC.last) / 1000); SC.last = now;
+    if (SC.playing) {
+      SC.t += dt;
+      if (SC.t > 5.8 && SC.t < 6.6 && !SC.relaid) { SC.relaid = true; sceneLayout(); }
+      while (SC.ev < SC_EV.length && SC_EV[SC.ev].t <= SC.t) SC_EV[SC.ev++].f();
+      if (SC.t > 11.7) SC.el.classList.add('out');
+      if (SC.t >= SCENE_END) { endScene(false); return; }
+    }
+    if (SC.stage !== 'still') sceneDraw(SC.t, now / 1000);
+    SC.raf = requestAnimationFrame(sceneLoop);
+  }
+  function endScene(skipped) {
+    if (!SC.on) return;
+    SC.on = false; SC.playing = false; SC.relaid = false; cancelAnimationFrame(SC.raf); windOff(skipped ? .4 : 1.2);
+    window.removeEventListener('resize', onSceneResize);
+    var d = SC.el; d.classList.add(skipped ? 'skip' : 'out');
+    state.pip.scene = true; saveLocal();
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, skipped ? 500 : 1000);
+    render(); paintPip();
   }
 
   /* ---------- small helpers ---------- */
@@ -1751,7 +2051,7 @@ select option { color: #15301F; }
   $('#pipLine').addEventListener('click', openBackupFromPip);
   $('#pipLine').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBackupFromPip(); } });
   $('#pipDone').addEventListener('click', closeSheet);
-  $('#setHello').addEventListener('click', function () { closeSheet(); introStep = 0; introPreview = true; render(); fadeIn(0); scroller.scrollTop = 0; });
+  $('#setHello').addEventListener('click', function () { closeSheet(); introStep = 0; introPreview = true; render(); fadeIn(0); scroller.scrollTop = 0; setTimeout(function () { maybeScene(true); }, 380); });
   $('#scrim').addEventListener('click', closeSheet);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheetEl.hidden) closeSheet(); });
   $('#taskName').addEventListener('input', readDraft);
@@ -1814,7 +2114,7 @@ select option { color: #15301F; }
   }
 
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { paintHello(); render(); } });
-  ensurePip(); bootPip(); paintHello(); render(); fadeIn(); connect(); loadMusic(); scheduleMidnight();
+  ensurePip(); bootPip(); paintHello(); render(); fadeIn(); connect(); loadMusic(); scheduleMidnight(); maybeScene(false);
 })();
 </script>
 
