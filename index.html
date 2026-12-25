@@ -900,9 +900,17 @@ select option { color: #15301F; }
       }).catch(function () { paintMusic(); });
     } catch (e) { paintMusic(); }
   }
+  /* while a scene plays (its clip or its own chimes) the regular music stays off, and comes back only after the scene's audio has ended */
+  var musicHold = false, holdT = 0;
+  function holdMusic() { clearTimeout(holdT); musicHold = true; stopMusic(); }
+  function releaseMusic(ms) {
+    if (!musicHold) return;
+    clearTimeout(holdT);
+    holdT = setTimeout(function () { musicHold = false; if (audio.on.music && audio.gesture) startMusic(); }, ms);
+  }
   function startMusic() {
     var a = audio.el;
-    if (!a || !audio.on.music || !audio.ok || document.hidden || clip.on) return;
+    if (!a || !audio.on.music || !audio.ok || document.hidden || clip.on || musicHold) return;
     var r = a.play(); if (r && r.catch) r.catch(function () {});
   }
   function stopMusic() { if (audio.el) audio.el.pause(); }
@@ -1025,7 +1033,6 @@ select option { color: #15301F; }
     var a = sceneAudio, finish = function () {
       clip.on = false; clip.stopping = false;
       if (a) { try { a.pause(); } catch (e) {} }
-      if (audio.on.music && audio.gesture) startMusic();
     };
     if (a && !a.paused && ms > 30) fadeEl(a, 0, ms, finish); else finish();
   }
@@ -1581,7 +1588,7 @@ select option { color: #15301F; }
   }
   function openScene() {
     var P = SC.P = scenePal(), d = document.createElement('div');
-    SC.on = true; SC.playing = false; SC.stage = 'card'; SC.t = 0; SC.ev = 0; SC.step = 0; SC.sprouted = null;
+    SC.on = true; SC.playing = false; SC.stage = 'card'; SC.t = 0; SC.ev = 0; SC.step = 0; SC.sprouted = null; SC.clip = false;
     SC.reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     d.id = 'scene'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', "pip's story"); d.style.background = P.bg;
     d.innerHTML = '<svg id="scSvg" aria-hidden="true" preserveAspectRatio="none">' + sceneMarkup(P) + '</svg><p class="sc-desc">a small seed drifts on the wind over fields and hills, floats to a cottage window, and lands in a pot on the sill. it sprouts.</p><div class="sc-cap" id="scCap"></div><button type="button" class="sc-skip" id="scSkip">skip</button>';
@@ -1594,7 +1601,7 @@ select option { color: #15301F; }
     sceneLayout();
     var cap = d.querySelector('#scCap');
     if (SC.reduced) { cap.innerHTML = ''; SC.step = 0; SC.stage = 'still'; sceneStill(); }
-    else { cap.innerHTML = 'tap to begin<small>best with sound on</small>'; presetLoad('open'); }
+    else { cap.innerHTML = 'tap to begin<small>best with sound on</small>'; presetLoad('open'); holdMusic(); }
     d.addEventListener('click', function (e) {
       if (e.target.id === 'scSkip') return;
       if (SC.stage === 'card') startScene();
@@ -1639,6 +1646,7 @@ select option { color: #15301F; }
   function endScene(skipped) {
     if (!SC.on) return;
     SC.on = false; SC.playing = false; SC.relaid = false; cancelAnimationFrame(SC.raf); windOff(skipped ? .4 : 1.2); if (SC.clip) clipStop(skipped ? 350 : 0);
+    releaseMusic(skipped ? 450 : SC.clip ? 150 : 1300);
     window.removeEventListener('resize', onSceneResize);
     var d = SC.el; d.classList.add(skipped ? 'skip' : 'out');
     state.pip.scene = true; saveLocal();
@@ -1668,7 +1676,7 @@ select option { color: #15301F; }
   }
   function openCut(n, replay) {
     var def = CUTS[n], P = scenePal(), d = document.createElement('div'), C = CUT;
-    C.on = true; C.n = n; C.def = def; C.replay = replay; C.el = d; C.t = 0; C.ev = 0; C.step = 0; C.q = {}; C.events = [];
+    C.on = true; C.n = n; C.def = def; C.replay = replay; C.el = d; C.t = 0; C.ev = 0; C.step = 0; C.q = {}; C.events = []; C.clip = false;
     C.reduced = cutReduced(); C.stage = C.reduced ? 'still' : 'play'; C.last = performance.now();
     d.id = 'cut'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', def.label);
     d.innerHTML = '<svg id="cuSvg" aria-hidden="true" preserveAspectRatio="none"></svg><p class="sc-desc">' + def.desc + '</p><div class="sc-cap" id="cuCap"></div><button type="button" class="sc-skip" id="cuSkip">skip</button>';
@@ -1685,6 +1693,7 @@ select option { color: #15301F; }
     d.querySelector('#cuSkip').addEventListener('click', function (e) { e.stopPropagation(); cutEnd(true); });
     window.addEventListener('resize', cutResize);
     if (C.reduced) { cutStill(); d.querySelector('#cuSkip').classList.add('show'); return; }
+    holdMusic();
     C.clip = clipStart(String(n)); C.clipOut = 0; C.events = C.clip ? [] : def.events(C);
     C.cap.className = 'sc-cap cut-cap'; C.cap.innerHTML = '<small>' + def.chap + '</small>' + def.title;
     cutDraw(0);
@@ -1728,6 +1737,7 @@ select option { color: #15301F; }
     var C = CUT; if (!C.on) return;
     C.on = false; cancelAnimationFrame(C.raf); window.removeEventListener('resize', cutResize);
     if (C.clip) clipStop(skipped ? 350 : 0);
+    releaseMusic(skipped ? 450 : C.clip ? 150 : 900);
     var d = C.el; d.classList.add(skipped ? 'skip' : 'out');
     setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, skipped ? 500 : 1000);
     if (!C.replay) {
@@ -2487,10 +2497,9 @@ select option { color: #15301F; }
       if (t) { t.name = name; t.cat = d.cat; t.rec = d.rec; popId = t.id; }
     } else {
       popId = uid();
-      state.tasks.push({ id: popId, name: name, cat: d.cat, focus: false, imm: false, rec: d.rec });
+      state.tasks.push({ id: popId, name: name, cat: d.cat, focus: view === 'focus', imm: false, rec: d.rec });
     }
     save(); closeSheet(); render(popId); sfx('add');
-    if (!sheet.id && view === 'focus') toast('planted in ' + (catById(d.cat) || {}).name + '. find it in the category view.');
   });
   $('#doneBtn').addEventListener('click', function () { if (sheet.id) completeTask(sheet.id); });
   $('#delBtn').addEventListener('click', function () {

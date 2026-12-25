@@ -1,6 +1,6 @@
 // keeps tend quick and working offline. the app opens straight from the phone's own copy and
 // refreshes itself in the background, so a new version appears the next time you open it.
-var V = 'tend-1798154133', M = 'tend-media';
+var V = 'tend-1798241000', M = 'tend-media';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 var MEDIA = /\.(mp3|m4a|wav|ogg)$/i;
 self.addEventListener('install', function (e) {
