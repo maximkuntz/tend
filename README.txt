@@ -13,23 +13,44 @@ tend on github pages
 fonts and offline
 -----------------
 the fonts are built into the page, so tend looks the same with or without a
-connection. after the first visit it also opens offline. when you upload a new
-version, open tend once while online and it updates itself.
+connection. after the first visit it also opens offline, and it opens fast
+because it starts from the copy on the phone. when you upload a new version,
+open tend once while online to fetch it, then close and open it again to see
+it. (the first launch after an update still shows the previous version.)
 
-your music
-----------
-open tend from the home screen > the sliders button > music > choose mp3,
-then pick your song in the files app. tend keeps a copy on the phone and
-loops it while the app is open.
-(optional: upload the mp3 to the repo named music.mp3 and tend will use it
-automatically when no song has been chosen on the phone.)
+music and scenes
+----------------
+two kinds of sound can come from files in the repo. both are optional.
+
+1. the regular music. upload one mp3 named music.mp3 next to index.html.
+   everyone starts with that song, and each person can swap in their own from
+   the home-screen app (sliders button > music > choose mp3) or switch it off.
+   a song someone picks stays on their phone only.
+
+2. the music for pip's story scenes. these are set by you in the repo and
+   cannot be changed in the app:
+     scene-open.mp3   the opening scene (the seed and the window, about 13 seconds)
+     scene-1.mp3      chapter 1, pip's first flower (about 10 seconds)
+   each plays in place of the regular music during its scene, then the
+   regular music comes back. a scene with no file plays its own small chimes.
+   as more chapters get scenes, they follow the same pattern: scene-2.mp3 and so on.
+   if someone switches the music off, scenes use the chimes.
+
+tips for the audio files
+   - keep each scene clip short, about the length of its scene, and well under
+     1 mb. music.mp3 can be a few mb.
+   - upload only music you have the right to share. a github pages site is
+     public, so anyone can download these files.
+   - keep the file names exactly as above (lowercase).
+   - after you upload or replace a file, it can take a few minutes to appear,
+     and phones pick up the change the next time they open tend online.
 
 sharing tend with others
 ------------------------
 send people the github pages address. each person adds it to their own home
 screen and starts with an empty garden. tasks are saved only on each person's
-own phone, so nobody sees anybody else's. (do not upload a music.mp3 to the
-repo if you share it, because everyone would hear it.)
+own phone, so nobody sees anybody else's. everyone hears the music files you
+uploaded, so use songs you are happy to share.
 
 moving your tasks
 -----------------
