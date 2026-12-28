@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="tend"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#DCE8DA">
-<meta name="tend-build" content="2b9b00556a">
+<meta name="tend-build" content="7b1f9d20d4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -265,6 +265,28 @@ body[data-intro] .pipline { font-size: 25px; max-width: 320px; min-height: 3.9em
 /* pip's journal */
 .pj-today { display: flex; align-items: center; gap: 12px; margin: 2px 0 0 2px; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .pj-meta { color: var(--ink-2); font-size: 14px; margin: 8px 2px 20px; }
+.basket { border-radius: 22px; background: var(--field); margin-bottom: 14px; overflow: hidden; }
+.bk-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 18px; text-align: left; }
+.bk-tx { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+.bk-t { font-family: var(--serif); font-size: 22px; line-height: 1.1; letter-spacing: -.01em; }
+.bk-s { font-size: 13.5px; color: var(--ink-2); }
+.bk-chev { color: var(--ink-2); }
+.basket.open .bk-chev { transform: rotate(180deg); }
+.bk-body { padding: 0 10px 14px; }
+.bk-empty { margin: 0 8px 4px; color: var(--ink-2); font-size: 14.5px; }
+.bk-day { font-size: 12px; letter-spacing: .08em; color: var(--ink-2); font-weight: 500; margin: 12px 8px 4px; }
+.bk-item { border-radius: 14px; }
+.bk-item.sel { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.bk-main { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 10px 8px; text-align: left; font-size: 16px; line-height: 1.3; }
+.bk-ico { display: grid; place-items: center; width: 24px; height: 24px; flex: none; color: color-mix(in srgb, var(--k, var(--ink-2)) 90%, var(--ink)); }
+.bk-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bk-act, .bk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bk-act { padding: 0 8px 12px 42px; }
+.bk-foot { padding: 8px 8px 0; }
+.bk-act .chip-btn, .bk-foot .chip-btn { height: 36px; padding: 0 14px; font-size: 14px; }
+.chip-btn.bk-del { color: var(--danger); }
+.bk-ask { flex: 1 0 100%; margin: 0 0 2px; font-size: 14px; color: var(--ink-2); }
+.bk-foot .link { color: var(--danger); padding-left: 0; }
 .chap { padding: 18px 18px 6px; border-radius: 22px; background: var(--field); margin-bottom: 12px; }
 .chap .cn { font-size: 12px; letter-spacing: .08em; color: var(--ink-2); font-weight: 500; }
 .chap .cn .new { color: var(--hi); font-weight: 700; margin-left: 8px; }
@@ -522,6 +544,7 @@ select option { color: #15301F; }
       <div class="sheet-head"><h2>pip's journal</h2><button type="button" class="link" id="pipDone">done</button></div>
       <div class="pj-today" id="pjToday"></div>
       <div class="pj-meta" id="pjMeta"></div>
+      <div id="basketBox"></div>
       <div id="pjList"></div>
     </div>
     <div id="viewSet" hidden>
@@ -555,7 +578,7 @@ select option { color: #15301F; }
         <button type="button" class="row-btn" id="setUpdate"><span><div class="t" id="updT">check for updates</div><div class="h" id="updH">tend updates itself when you open it online</div></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
       <div class="lab">tips</div>
-      <p class="hint" style="margin-top:0">tap the sun to focus a task. double tap it for immediate focus (the blue bolt). swipe a task left to harvest it. finish three a day and pip blooms. tap pip to say hi, or the buds to read pip's journal.</p>
+      <p class="hint" style="margin-top:0">tap the sun to focus a task. double tap it for immediate focus (the blue bolt). swipe a task left to harvest it. finish three a day and pip blooms. tap pip to say hi, or the buds to read pip's journal. finished one by mistake? it waits in the harvest basket there.</p>
     </div>
     <div id="viewCats" hidden>
       <div class="sheet-head"><h2>categories</h2><button type="button" class="link" id="catsDone">done</button></div>
@@ -717,11 +740,25 @@ select option { color: #15301F; }
     var ok = function (k) { return DKEY.test(k) ? k : ''; };
     return { born: ok(d.born), open: ok(d.open), days: days, bloomed: bl, met: !!d.met, intro: !!d.intro, seen: Math.max(0, d.seen | 0), scene: !!d.scene, rev: Math.max(0, Math.min(999, d.rev | 0)), drymax: Math.max(0, Math.min(999, d.drymax | 0)), cuts: (Array.isArray(d.cuts) ? d.cuts : []).map(function (x) { return x | 0; }).filter(function (x, i, a) { return x >= 1 && x <= 99 && a.indexOf(x) === i; }).sort(function (a, b) { return a - b; }) };
   }
+  /* finished tasks wait in the harvest basket for a month (at most 60), so a stray swipe is never the end of a task */
+  var DONE_DAYS = 30, DONE_MAX = 60;
+  function pruneDone(a) {
+    var cut = dayNum(dkey()) - DONE_DAYS;
+    return a.filter(function (x) { var n = dayNum(x.day); return n != null && n >= cut; }).slice(-DONE_MAX);
+  }
+  function normDone(a) {
+    try {   /* the basket must never be the reason the rest of the data fails to load */
+      if (!Array.isArray(a)) return [];
+      return pruneDone(a.filter(function (x) { return x && typeof x === 'object' && clean(x.name) && DKEY.test(x.day || ''); }).map(function (x, i) {
+        return { k: String(x.k || ('d' + i + '_' + (Number(x.at) || 0))), id: String(x.id || ''), name: clean(x.name), cat: String(x.cat || ''), focus: !!x.focus || !!x.imm, imm: !!x.imm, day: x.day, at: Number(x.at) || 0 };
+      }));
+    } catch (e) { return []; }
+  }
   function seed() {
     var names = ['home', 'family', 'health'], ks = { home: 0, family: 2, health: 4 };
     var cats = names.map(function (n) { return { id: 'c_' + n, name: n, k: ks[n], ic: DEFAULT_IC[n] }; });
     return {
-      v: 1, updated: 0, cats: cats, hidden: [], imports: [], pip: normPip(null),
+      v: 1, updated: 0, cats: cats, hidden: [], imports: [], pip: normPip(null), done: [],
       tasks: []
     };
   }
@@ -739,7 +776,7 @@ select option { color: #15301F; }
       });
       var hidden = (Array.isArray(d.hidden) ? d.hidden : []).filter(function (id) { return cats.some(function (c) { return c.id === id; }); });
       var imports = (Array.isArray(d.imports) ? d.imports : []).filter(function (s) { return typeof s === 'string'; });
-      return { v: 1, updated: Number(d.updated) || 0, cats: cats, hidden: hidden, tasks: tasks, imports: imports, pip: normPip(d.pip) };
+      return { v: 1, updated: Number(d.updated) || 0, cats: cats, hidden: hidden, tasks: tasks, imports: imports, pip: normPip(d.pip), done: normDone(d.done) };
     } catch (e) { return null; }
   }
   function loadLocal() {
@@ -1127,7 +1164,7 @@ select option { color: #15301F; }
     { t: "i think i'm meant to grow. i hear that's easier with a friend and a little list.", b: 'i can help' },
     { t: "what's one thing you'd like to get done today? i'll keep an eye on it.", input: true }
   ];
-  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function dkey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function dayNum(k) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(k || ''); return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : null; }
   function todayCount() { return state.pip.days[dkey()] || 0; }
@@ -1503,10 +1540,96 @@ select option { color: #15301F; }
     }
     for (i = u - 1; i >= 0; i--) card('chapter ' + (i + 1), CHAPTERS[i].title, CHAPTERS[i].text, i + 1 > seenBefore, false, i + 1);
     var when = prettyDate(p.born);
+    paintBasket();
     card('the beginning', 'a small pot', ['i woke up in a small pot, in a very bright place' + (when ? ' on ' + when : '') + '. you were there, holding a list.', "that's how this story starts."], false, false);
   }
+  /* ---------- the harvest basket (inside pip's journal) ---------- */
+  var basketOpen = false, basketSel = '', basketAsk = '';
+  function dayLabel(k) {
+    var d = dayNum(dkey()) - dayNum(k);
+    if (d <= 0) return 'today';
+    if (d === 1) return 'yesterday';
+    var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(k);
+    return d < 7 && m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase() : prettyDate(k);
+  }
+  function bkBtn(label, cls, fn) { var b = el('button', cls, label); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function bkClose() { basketSel = ''; basketAsk = ''; }
+  function shortName(s) { return s.length > 24 ? s.slice(0, 23) + '…' : s; }
+  function putBack(k) {
+    var i = -1; state.done.forEach(function (x, j) { if (x.k === k) i = j; });
+    if (i < 0) return;
+    var e = state.done.splice(i, 1)[0], today = e.day === dkey();
+    var id = e.id && !find(e.id) ? e.id : uid();
+    state.tasks.push({ id: id, name: e.name, cat: catById(e.cat) ? e.cat : state.cats[0].id, focus: e.focus, imm: e.imm, rec: false });
+    /* put back on the same day it was finished, the drop it earned goes away too, as if it never happened */
+    if (today) uncredit(e.day, null);
+    bkClose(); save(); render(id); sfx('undo');
+    paintJournal(state.pip.seen);
+    toast('put back ' + shortName(e.name) + (today ? ' · ' + todayCount() + ' / ' + GOAL : ''));
+  }
+  function deleteDone(k) {
+    state.done = state.done.filter(function (x) { return x.k !== k; });
+    bkClose(); save(); paintBasket(); sfx('remove'); toast('deleted for good.');
+  }
+  function emptyBasket() {
+    state.done = []; bkClose(); save(); paintBasket(); sfx('remove'); toast('basket emptied.');
+  }
+  function basketRow(x) {
+    var sel = basketSel === x.k, cat = catById(x.cat), row = el('div', 'bk-item' + (sel ? ' sel' : ''));
+    var b = el('button', 'bk-main'); b.type = 'button'; b.setAttribute('aria-expanded', sel ? 'true' : 'false');
+    b.setAttribute('aria-label', x.name + (cat ? ', ' + cat.name : '') + ', harvested ' + dayLabel(x.day));
+    var ci = el('span', 'bk-ico'); if (cat) { ci.style.setProperty('--k', kvar(cat)); ci.innerHTML = iconSvg(cat.ic); } b.appendChild(ci);
+    b.appendChild(el('span', 'bk-name', x.name));
+    b.addEventListener('click', function () { var was = sel; bkClose(); basketSel = was ? '' : x.k; paintBasket(); });
+    row.appendChild(b);
+    if (sel) {
+      var act = el('div', 'bk-act');
+      if (basketAsk === x.k) {
+        act.appendChild(el('p', 'bk-ask', "delete forever? it can't be brought back."));
+        act.appendChild(bkBtn('delete', 'chip-btn bk-del', function () { deleteDone(x.k); }));
+        act.appendChild(bkBtn('keep it', 'chip-btn', function () { basketAsk = ''; paintBasket(); }));
+      } else {
+        act.appendChild(bkBtn('put it back', 'chip-btn', function () { putBack(x.k); }));
+        act.appendChild(bkBtn('delete forever', 'chip-btn bk-del', function () { basketAsk = x.k; paintBasket(); }));
+      }
+      row.appendChild(act);
+    }
+    return row;
+  }
+  function paintBasket() {
+    var box = $('#basketBox'); if (!box) return;
+    box.textContent = '';
+    var list = state.done.slice().reverse().sort(function (a, b) { return a.day < b.day ? 1 : a.day > b.day ? -1 : b.at - a.at; }), today = dayNum(dkey());
+    var wk = list.filter(function (x) { return dayNum(x.day) > today - 7; }).length;
+    var card = el('section', 'basket' + (basketOpen ? ' open' : ''));
+    var head = el('button', 'bk-head'); head.type = 'button'; head.setAttribute('aria-expanded', basketOpen ? 'true' : 'false');
+    var tx = el('span', 'bk-tx'); tx.appendChild(el('span', 'bk-t', 'harvest basket'));
+    tx.appendChild(el('span', 'bk-s', list.length ? wk + ' harvested this week · ' + list.length + ' in the basket' : 'nothing in the basket yet'));
+    head.appendChild(tx); head.insertAdjacentHTML('beforeend', '<svg class="bk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+    head.addEventListener('click', function () { basketOpen = !basketOpen; bkClose(); paintBasket(); });
+    card.appendChild(head);
+    if (basketOpen) {
+      var body = el('div', 'bk-body'), last = '';
+      if (!list.length) body.appendChild(el('p', 'bk-empty', 'finished tasks wait here for about a month, in case you want one back.'));
+      list.forEach(function (x) {
+        if (x.day !== last) { last = x.day; body.appendChild(el('div', 'bk-day', dayLabel(x.day))); }
+        body.appendChild(basketRow(x));
+      });
+      if (list.length) {
+        var f = el('div', 'bk-foot');
+        if (basketAsk === '*') {
+          f.appendChild(el('p', 'bk-ask', 'delete all ' + list.length + (list.length === 1 ? ' task' : ' tasks') + " forever? it can't be brought back."));
+          f.appendChild(bkBtn('delete all', 'chip-btn bk-del', emptyBasket));
+          f.appendChild(bkBtn('keep them', 'chip-btn', function () { basketAsk = ''; paintBasket(); }));
+        } else f.appendChild(bkBtn('empty the basket', 'link', function () { bkClose(); basketAsk = '*'; paintBasket(); }));
+        body.appendChild(f);
+      }
+      card.appendChild(body);
+    }
+    box.appendChild(card);
+  }
   function openPip() {
-    sheet.id = null; sheet.draft = null; sheet.from = null;
+    sheet.id = null; sheet.draft = null; sheet.from = null; state.done = pruneDone(state.done); basketOpen = false; bkClose();
     var before = state.pip.seen;
     showView('pip'); paintJournal(before); showSheet();
     state.pip.seen = unlocked(); saveLocal();
@@ -2069,7 +2192,8 @@ select option { color: #15301F; }
     var i = -1; state.tasks.forEach(function (t, k) { if (t.id === id) i = k; });
     if (i < 0) return;
     var nk = verb !== 'pulled up' && todayCount() >= GOAL - 2 ? nextCutKey() : ''; if (nk) presetLoad(nk);
-    var t = state.tasks.splice(i, 1)[0], gain = verb !== 'pulled up', info = gain ? credit() : null;
+    var t = state.tasks.splice(i, 1)[0], gain = verb !== 'pulled up', info = gain ? credit() : null, rec = null;
+    if (gain) { rec = { k: uid(), id: t.id, name: t.name, cat: t.cat, focus: !!t.focus, imm: !!t.imm, day: info.key, at: Date.now() }; state.done = pruneDone(state.done.concat([rec])); }
     if (info && info.bloomed) { if (info.chapter && CUTS[chapterNo(info.chapter)] && !cutSeen(chapterNo(info.chapter)) && !CUT.on && !SC.on) { cutHold = true; primeScene(String(chapterNo(info.chapter))); } else popNext = true; }
     save(); render();
     var nm = t.name.length > 24 ? t.name.slice(0, 23) + '…' : t.name;
@@ -2077,6 +2201,7 @@ select option { color: #15301F; }
     if (info) celebrate(info, via);
     toast((gain ? 'harvested ' : 'pulled up ') + nm + (info ? ' · ' + info.n + ' / ' + GOAL : ''), 'undo', function () {
       state.tasks.splice(Math.min(i, state.tasks.length), 0, t);
+      if (rec) state.done = state.done.filter(function (x) { return x !== rec; });
       if (info) uncredit(info.key, info);
       save(); render(t.id); sfx('undo');
     });

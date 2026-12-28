@@ -75,6 +75,17 @@ screen and starts with an empty garden. tasks are saved only on each person's
 own phone, so nobody sees anybody else's. everyone hears the music files you
 uploaded, so use songs you are happy to share.
 
+the harvest basket
+------------------
+finished tasks wait in pip's journal (tap the buds), under harvest basket, for
+about a month (up to 60). tap one to put it back or delete it forever.
+  - put it back: the task returns to its category, in focus if it was. if it
+    was finished today, the drop it earned today is taken back too.
+  - delete forever: asks once, then it is gone for good.
+  - empty the basket deletes everything in it (also asks first).
+tasks you pull up (remove) and recurring tasks never go in the basket. the
+basket is part of your data, so backup files carry it too.
+
 backups and moving your tasks
 -----------------------------
 the home-screen app keeps its own storage on the phone. deleting its icon or
