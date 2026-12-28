@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="tend"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#DCE8DA">
-<meta name="tend-build" content="7b1f9d20d4">
+<meta name="tend-build" content="1e27fd7079">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -993,10 +993,37 @@ select option { color: #15301F; }
       });
     }).catch(function () { toast("couldn't read that file."); });
   }
+  /* phones only let a page start sound from inside a tap. whatever a tap can unlock for later is unlocked here:
+     the chime engine (woken and given a silent blip), and the music player (started muted, then paused while a scene holds the music), so the music can come back by itself when the scene ends */
+  function unlockAudio() {
+    if (audio.on.fx) {
+      var c = ensureAudio();
+      if (c) {
+        if (c.state !== 'running') { try { c.resume(); } catch (e) {} }
+        if (!audio.warm) { audio.warm = true; try { var s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) {} }
+      }
+    }
+    unlockMusic();
+  }
+  function unlockMusic() {
+    var a = audio.el;
+    if (!a || !musicHold || !audio.on.music || a.unlockedByTap || a.unlocking || !a.src) return;
+    a.unlocking = true;
+    var was = a.muted, back = function (ok) { a.unlocking = false; if (ok) a.unlockedByTap = true; a.muted = was; };
+    try {
+      a.muted = true;
+      var r = a.play();
+      if (r && r.then) r.then(function () { if (musicHold) a.pause(); back(true); }, function () { back(false); });
+      else { if (musicHold) a.pause(); back(true); }
+    } catch (e) { back(false); }
+  }
+  /* on an iPhone the silent switch mutes chimes unless the page says it is playing sound on purpose. that is only said while a scene plays */
+  function sessionPlay(on) { try { if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) {} }
+  function sessionRelax() { setTimeout(function () { if (!SC.on && !CUT.on) sessionPlay(false); }, 1600); }
   ['touchend', 'click', 'keydown'].forEach(function (ev) {
     document.addEventListener(ev, function () {
       audio.gesture = true;
-      if (audio.on.fx) { var c = ensureAudio(); if (c && c.state !== 'running') { try { c.resume(); } catch (e) {} } }
+      unlockAudio();
       if (audio.el && audio.el.paused) startMusic();
     }, { capture: true, passive: true });
   });
@@ -1052,7 +1079,7 @@ select option { color: #15301F; }
   function sceneEl() {
     if (sceneAudio) return sceneAudio;
     var a = document.createElement('audio'); a.loop = false; a.preload = 'auto'; a.hidden = true; a.id = 'sceneEl'; a.setAttribute('playsinline', '');
-    a.addEventListener('error', function () { if (clip.on) clipStop(0); });
+    a.addEventListener('error', function () { clipBroke(); });
     document.body.appendChild(a); sceneAudio = a; return a;
   }
   /* phones only let a page start sound from a tap, so the clip player is warmed up inside the tap that leads to a scene.
@@ -1077,21 +1104,26 @@ select option { color: #15301F; }
     }, 40);
   }
   /* true when this scene has a clip, so the scene leaves out its own chimes */
-  function clipStart(key) {
+  function clipStart(key, onFail) {
     var p = PRE[key];
     if (!p || p.st !== 'ready' || !audio.on.music || document.hidden || clip.on) return false;
-    clip.on = true; clip.stopping = false; clip.key = key; clip.url = p.url;
+    clip.on = true; clip.stopping = false; clip.key = key; clip.url = p.url; clip.fail = onFail || null;
     stopMusic();
     var a = sceneEl();
     a.pause(); a.loop = false; a.volume = 0; a.src = p.url;
-    var r = a.play(); if (r && r.catch) r.catch(function () { clipStop(0); });
+    var r = a.play(); if (r && r.catch) r.catch(function () { clipBroke(); });
     fadeEl(a, .88, 500);
     return true;
+  }
+  /* a clip that can't play must not leave the scene silent: the scene's own chimes take over from where it is */
+  function clipBroke() {
+    if (!clip.on || clip.stopping) return;
+    var f = clip.fail; clip.fail = null; clipStop(0); if (f) f();
   }
   function clipStop(ms) {
     if (!clip.on || clip.stopping) return; clip.stopping = true;
     var a = sceneAudio, finish = function () {
-      clip.on = false; clip.stopping = false;
+      clip.on = false; clip.stopping = false; clip.fail = null;
       if (a) { try { a.pause(); } catch (e) {} }
     };
     if (a && !a.paused && ms > 30) fadeEl(a, 0, ms, finish); else finish();
@@ -1894,12 +1926,19 @@ select option { color: #15301F; }
     SC.t = st.t; sceneLayout(); sceneDraw(st.t, 0);
     cap.innerHTML = st.c + '<small>tap to continue</small>';
   }
+  function sceneClipFailed() {
+    if (!SC.on || !SC.clip) return;
+    SC.clip = false; SC.clipOut = 0; SC_EV = sceneEvents(); SC.ev = 0;
+    while (SC.ev < SC_EV.length && SC_EV[SC.ev].t <= SC.t) SC.ev++;
+    var c = ensureAudio(); if (c && c.state !== 'running') { try { c.resume(); } catch (e) {} }
+    windOn();
+  }
   function startScene() {
-    SC.stage = 'wait'; primeScene('open');
+    SC.stage = 'wait'; sessionPlay(true); unlockAudio(); primeScene('open');
     withPreset('open', 1400, function () { if (SC.on) beginScene(); });
   }
   function beginScene() {
-    SC.stage = 'play'; SC.playing = true; SC.t = 0; SC.ev = 0; SC.clip = clipStart('open'); SC.clipOut = 0; SC_EV = SC.clip ? [] : sceneEvents();
+    SC.stage = 'play'; SC.playing = true; SC.t = 0; SC.ev = 0; SC.clip = clipStart('open', sceneClipFailed); SC.clipOut = 0; SC_EV = SC.clip ? [] : sceneEvents();
     var c = ensureAudio(); if (c && c.state !== 'running') { try { c.resume(); } catch (e) {} }
     if (!SC.clip) windOn();
     SC.el.querySelector('#scCap').classList.add('hide');
@@ -1922,7 +1961,7 @@ select option { color: #15301F; }
   function endScene(skipped) {
     if (!SC.on) return;
     SC.on = false; SC.playing = false; SC.relaid = false; cancelAnimationFrame(SC.raf); windOff(skipped ? .4 : 1.2); if (SC.clip) clipStop(skipped ? 350 : 0);
-    releaseMusic(skipped ? 450 : SC.clip ? 150 : 1300);
+    releaseMusic(skipped ? 450 : SC.clip ? 150 : 1300); sessionRelax();
     window.removeEventListener('resize', onSceneResize);
     var d = SC.el; d.classList.add(skipped ? 'skip' : 'out');
     state.pip.scene = true; saveLocal();
@@ -1969,8 +2008,8 @@ select option { color: #15301F; }
     d.querySelector('#cuSkip').addEventListener('click', function (e) { e.stopPropagation(); cutEnd(true); });
     window.addEventListener('resize', cutResize);
     if (C.reduced) { cutStill(); d.querySelector('#cuSkip').classList.add('show'); return; }
-    holdMusic();
-    C.clip = clipStart(String(n)); C.clipOut = 0; C.events = C.clip ? [] : def.events(C);
+    holdMusic(); sessionPlay(true);
+    C.clip = clipStart(String(n), cutClipFailed); C.clipOut = 0; C.events = C.clip ? [] : def.events(C);
     C.cap.className = 'sc-cap cut-cap'; C.cap.innerHTML = '<small>' + def.chap + '</small>' + def.title;
     cutDraw(0);
     setTimeout(function () { var b = C.el && C.el.querySelector('#cuSkip'); if (b) b.classList.add('show'); }, 1200);
@@ -1997,6 +2036,12 @@ select option { color: #15301F; }
     C.t = st.t; C.cap.className = 'sc-cap'; C.cap.style.opacity = ''; C.cap.innerHTML = st.c + '<small>tap to continue</small>';
     C.el.style.opacity = 1; cutDraw(st.t);
   }
+  function cutClipFailed() {
+    var C = CUT; if (!C.on || !C.clip) return;
+    C.clip = false; C.clipOut = 0; C.events = C.def.events(C); C.ev = 0;
+    while (C.ev < C.events.length && C.events[C.ev].t <= C.t) C.ev++;
+    var c = ensureAudio(); if (c && c.state !== 'running') { try { c.resume(); } catch (e) {} }
+  }
   function cutLoop(now) {
     var C = CUT; if (!C.on) return;
     var dt = Math.min(.1, (now - C.last) / 1000); C.last = now;
@@ -2013,7 +2058,7 @@ select option { color: #15301F; }
     var C = CUT; if (!C.on) return;
     C.on = false; cancelAnimationFrame(C.raf); window.removeEventListener('resize', cutResize);
     if (C.clip) clipStop(skipped ? 350 : 0);
-    releaseMusic(skipped ? 450 : C.clip ? 150 : 900);
+    releaseMusic(skipped ? 450 : C.clip ? 150 : 900); sessionRelax();
     var d = C.el; d.classList.add(skipped ? 'skip' : 'out');
     setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, skipped ? 500 : 1000);
     if (!C.replay) {
